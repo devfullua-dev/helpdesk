@@ -1,4 +1,5 @@
 import { addAgentMessage, assignQueued, inTx, releaseReply, setClockOffset } from '@helpdesk/core';
+import { Queue } from 'bullmq';
 import type { Socket } from 'socket.io-client';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { call, collect, connect, db, emitAck, login, makeTeam, makeUser, Node, resetDb, routeAllTo, sleep, startNode, until } from './helpers';
@@ -223,6 +224,26 @@ describe('concurrent replies', () => {
     });
     expect(confirmed.status).toBe(201);
     expect(await db.message.count({ where: { ticketId: t.id, kind: 'reply' } })).toBe(2);
+  });
+});
+
+describe('undo send', () => {
+  it('cancelling a reply also drops its delayed release job', async () => {
+    const w = await world();
+    const t = await customerTicket(A);
+    await assignTo(t.id, w.agentA);
+    const sent = await call<{ id: number }>(A, 'POST', `/tickets/${t.id}/messages`, { token: w.tokens.agentA, body: { kind: 'reply', body: 'Помилково', lastSeenMessageId: null, confirm: true } });
+    expect(sent.status).toBe(201);
+    const queue = new Queue('release', { connection: { url: process.env.REDIS_URL } });
+    try {
+      await until(async () => (await queue.getJob(`release-${sent.body.id}`)) !== undefined, 5_000);
+      const cancelled = await call<{ deliveryStatus: string }>(B, 'POST', `/messages/${sent.body.id}/cancel`, { token: w.tokens.agentA });
+      expect(cancelled.status).toBe(200);
+      expect(cancelled.body.deliveryStatus).toBe('cancelled');
+      expect(await queue.getJob(`release-${sent.body.id}`)).toBeUndefined();
+    } finally {
+      await queue.close();
+    }
   });
 });
 

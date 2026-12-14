@@ -40,6 +40,18 @@ export class QueuesService implements OnModuleDestroy {
     );
   }
 
+  /**
+   * Best-effort removal of a job that is no longer needed (e.g. the release of a cancelled reply).
+   * Correctness never depends on it: the handler re-checks the state in the database.
+   */
+  async remove(queue: QueueName, jobId: string): Promise<void> {
+    try {
+      await withTimeout(this.queue(queue).remove(jobId), 2_000);
+    } catch (err) {
+      this.log.warn(`remove ${jobId} failed: ${(err as Error).message}`);
+    }
+  }
+
   async onModuleDestroy(): Promise<void> {
     await Promise.all([...this.queues.values()].map((q) => q.close().catch(() => undefined)));
   }

@@ -10,7 +10,9 @@ import {
   lockTicket,
   setClockOffset,
 } from '@helpdesk/core';
+import { Queue } from 'bullmq';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
+import { Reconciler } from '../src/reconciler';
 import {
   closeShared,
   db,
@@ -160,6 +162,56 @@ describe('FLUSHALL with timers running', () => {
     await until(async () => stub.store.listOutgoing({ to: 'one@customer.test' }).some((m) => m.subject.startsWith('Re:')), 10_000);
     expect(stub.store.listOutgoing({ to: 'one@customer.test' }).filter((m) => m.subject.startsWith('Re:'))).toHaveLength(1);
     expect(await db.survey.count({ where: { ticketId: t2.id } })).toBe(1);
+  });
+
+  it('the reconciler puts lost future timers back into BullMQ, once each, so they fire on time', async () => {
+    await resetAll();
+    const team = await makeTeam();
+    const [agent] = await makeAgents(team.id, 1, 20);
+    await routeAllTo(team.id, 'urgent'); // first SLA point (80 % of 1 h) is 48 min ahead
+    const stub = await startStub();
+    stubs.push(stub);
+    const t1 = await newTicket('r1@customer.test');
+    const t2 = await newTicket('r2@customer.test');
+    await assignQueued(db, team.id);
+    const reply = await inTx(db, (ctx) => addAgentMessage(ctx, { ticketId: t1.id, kind: 'reply', body: 'Дивимось', lastSeenMessageId: null, confirm: true }, { kind: 'agent', userId: agent!.id }));
+    const resolved = await inTx(db, async (ctx) => applyStatus(ctx, await lockTicket(ctx, t2.id), 'resolved', { kind: 'agent', userId: agent!.id }));
+    await enqueueEffects(reply.effects);
+    await enqueueEffects(resolved.effects);
+
+    await redis.flushdb();
+    await setClockOffset(db, 72 * H - 5 * 60_000); // auto-close of t2 is 5 min ahead; SLA points of t1 are in the past
+    const t3 = await newTicket('r3@customer.test'); // its first SLA point (warning at 80 % of 1 h) is 48 min ahead
+    await redis.flushdb();
+
+    const w = startInProcess(stub.port, { queues: false, sweep: false, reconcileHorizonMs: 60 * 60_000 });
+    inproc.push(w);
+    const reconciler = new Reconciler(w.rt);
+    const delayedIds = async (name: 'sla' | 'autoclose' | 'release') => {
+      const q = new Queue(name, { connection: redis });
+      try {
+        return (await q.getDelayed()).map((j) => j.id);
+      } finally {
+        await q.close();
+      }
+    };
+
+    const n = await reconciler.run();
+    expect(n).toBeGreaterThan(0);
+    const t2row = await db.ticket.findUniqueOrThrow({ where: { id: t2.id } });
+    expect(await delayedIds('autoclose')).toEqual([jobs.autoclose(t2.id, t2row.autocloseAt!).jobId]);
+    // run twice: jobs keep their deterministic ids, nothing is duplicated
+    await reconciler.run();
+    expect(await delayedIds('autoclose')).toHaveLength(1);
+    // t1's reply is long past its undo window and t1's SLA points are past: that is the sweeper's job, not a timer
+    expect(await delayedIds('release')).toHaveLength(0);
+    expect((await delayedIds('sla')).every((id) => !String(id).startsWith(`sla-${t1.id}-`))).toBe(true);
+    const t3row = await db.ticket.findUniqueOrThrow({ where: { id: t3.id } });
+    expect(await delayedIds('sla')).toEqual([jobs.slaTick(t3.id, t3row.slaNextEventAt!).jobId]);
+    // when it comes due, the job the timer runs fires the warning once
+    await setClockOffset(db, 72 * H - 5 * 60_000 + 49 * 60_000);
+    await w.handlers.sla(t3.id);
+    expect(await db.ticketEvent.count({ where: { ticketId: t3.id, type: 'sla_warning' } })).toBe(1);
   });
 
   it('a queue that lost its "assign" jobs is drained by the sweeper', async () => {

@@ -8,6 +8,7 @@ import {
   changePriority,
   changeTeam,
   Ctx,
+  jobs,
   lockTicket,
   lockTickets,
   mergeTickets,
@@ -38,6 +39,7 @@ import { ApiErrors, IdParam, toJsonSchema, ZBody, ZOk, ZQuery } from '../http/op
 import { IdPipe, zp } from '../http/zod.pipe';
 import { EffectsService } from '../infra/effects.service';
 import { PrismaService } from '../infra/prisma.service';
+import { QueuesService } from '../infra/queues.service';
 import { TicketsQuery } from './tickets.query';
 
 const EventsQuerySchema = z.object({
@@ -55,6 +57,7 @@ export class TicketsController {
     private readonly fx: EffectsService,
     private readonly access: AccessService,
     private readonly prisma: PrismaService,
+    private readonly queues: QueuesService,
   ) {}
 
   /** Locks the ticket and checks the user may act on it (team membership is re-checked under the lock). */
@@ -148,6 +151,8 @@ export class TicketsController {
     if (!msg) throw new AppError('NOT_FOUND', 404, 'Повідомлення не знайдено');
     await this.access.ticket(user, msg.ticketId);
     const m = await this.fx.tx((ctx) => cancelReply(ctx, id, actorOf(user)));
+    // the delayed release job would find nothing to do anyway; drop it so it does not linger
+    await this.queues.remove('release', jobs.releaseReply(id, new Date()).jobId);
     return (await this.query.messages([m.id]))[0];
   }
 

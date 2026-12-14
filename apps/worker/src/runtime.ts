@@ -11,6 +11,9 @@ export interface WorkerConfig {
   smtpPort: number;
   instanceId: string;
   sweepIntervalMs: number;
+  /** How often timers are restored from Postgres into BullMQ, and how far ahead. */
+  reconcileIntervalMs: number;
+  reconcileHorizonMs: number;
   concurrency: number;
   /** BullMQ: a job whose worker died is re-run after this long (stalled check) */
   stalledIntervalMs: number;
@@ -25,6 +28,8 @@ export function configFromEnv(env: NodeJS.ProcessEnv = process.env): WorkerConfi
     smtpPort: Number(env.SMTP_PORT ?? 2525),
     instanceId: env.INSTANCE_ID ?? `worker-${process.pid}`,
     sweepIntervalMs: Number(env.SWEEP_INTERVAL_MS ?? 10_000),
+    reconcileIntervalMs: Number(env.RECONCILE_INTERVAL_MS ?? 60_000),
+    reconcileHorizonMs: Number(env.RECONCILE_HORIZON_MS ?? 15 * 60_000),
     concurrency: Number(env.WORKER_CONCURRENCY ?? 8),
     stalledIntervalMs: Number(env.STALLED_INTERVAL_MS ?? 15_000),
     dbPool: Number(env.DB_POOL ?? 20),

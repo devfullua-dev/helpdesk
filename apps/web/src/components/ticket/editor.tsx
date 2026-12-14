@@ -122,29 +122,7 @@ export function Editor({
           <Kbd>r</Kbd> відповідь · <Kbd>n</Kbd> нотатка · <Kbd>Ctrl</Kbd>+<Kbd>Enter</Kbd> надіслати
         </span>
       </div>
-      {conflict && (
-        <div role="alertdialog" aria-label="У тікеті нове повідомлення" className="m-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm">
-          <div className="font-semibold text-amber-900">Поки ви писали, у тікеті з’явилося нове повідомлення</div>
-          <ul className="mt-2 space-y-2">
-            {conflict.messages.map((m) => (
-              <li key={m.id} className="rounded border border-amber-200 bg-white p-2">
-                <div className="text-xs text-stone-500">
-                  {m.kind === 'customer' ? 'Клієнт' : (m.author.name ?? 'Співробітник')} · {fmtFull(m.createdAt)}
-                </div>
-                <div className="whitespace-pre-wrap">{m.body}</div>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-3 flex gap-2">
-            <Button variant="primary" size="sm" onClick={() => void send(true)} disabled={busy}>
-              Усе одно надіслати
-            </Button>
-            <Button size="sm" onClick={onDismissConflict}>
-              Переглянути й змінити відповідь
-            </Button>
-          </div>
-        </div>
-      )}
+      {conflict && <ConcurrentReplyWarningModal conflict={conflict} busy={busy} onConfirm={() => void send(true)} onDismiss={onDismissConflict} />}
       <div className="p-3">
         {disabled ? (
           <Alert kind="info">{disabled}</Alert>
@@ -191,6 +169,59 @@ export function Editor({
             </div>
           </>
         )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Shown when the server answered 409 TICKET_HAS_NEW_MESSAGES: the new messages, and an explicit choice.
+ * Modal: nothing else on the page reacts until the agent decides. Enter = send anyway, Esc = go back and edit.
+ */
+function ConcurrentReplyWarningModal({ conflict, busy, onConfirm, onDismiss }: { conflict: Conflict; busy: boolean; onConfirm: () => void; onDismiss: () => void }) {
+  const confirmRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => confirmRef.current?.focus(), []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onDismiss();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onDismiss]);
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4" onClick={onDismiss}>
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="conflict-title"
+        className="max-h-[80vh] w-full max-w-lg overflow-y-auto rounded-lg border border-amber-300 bg-white p-5 text-sm shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h2 id="conflict-title" className="text-base font-semibold text-amber-900">
+          Поки ви писали, у тікеті з’явилося нове повідомлення
+        </h2>
+        <p className="mt-1 text-stone-600">Перегляньте його. Ваша відповідь ще не надіслана.</p>
+        <ul className="mt-3 space-y-2">
+          {conflict.messages.map((m) => (
+            <li key={m.id} className="rounded border border-amber-200 bg-amber-50 p-2">
+              <div className="text-xs text-stone-500">
+                {m.kind === 'customer' ? 'Клієнт' : (m.author.name ?? 'Співробітник')} · {fmtFull(m.createdAt)}
+              </div>
+              <div className="whitespace-pre-wrap">{m.body}</div>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
+          <Button size="sm" onClick={onDismiss}>
+            Переглянути й змінити відповідь <Kbd>Esc</Kbd>
+          </Button>
+          <Button ref={confirmRef} variant="primary" size="sm" onClick={onConfirm} disabled={busy}>
+            Усе одно надіслати
+          </Button>
+        </div>
       </div>
     </div>
   );
