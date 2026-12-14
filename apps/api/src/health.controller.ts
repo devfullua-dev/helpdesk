@@ -1,12 +1,19 @@
 import { Controller, Get } from '@nestjs/common';
-import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { z } from 'zod';
+import { Public } from './auth/decorators';
+import { component, ZOk } from './http/openapi';
+
+const Health = component('Health', z.object({ status: z.literal('ok'), instance: z.string() }));
 
 @ApiTags('system')
+@Public()
 @Controller('health')
 export class HealthController {
   @Get()
-  @ApiOkResponse({ description: 'Process is up' })
-  health(): { status: 'ok'; instance: string } {
-    return { status: 'ok', instance: process.env.INSTANCE_ID ?? 'local' };
+  @ApiOperation({ operationId: 'health', summary: 'Process is up (answers which api copy served the request)' })
+  @ZOk(Health)
+  health() {
+    return { status: 'ok' as const, instance: process.env.INSTANCE_ID ?? 'local' };
   }
 }

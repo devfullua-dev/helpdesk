@@ -11,9 +11,721 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["HealthController_health"];
+        /** Process is up (answers which api copy served the request) */
+        get: operations["health"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Staff sign-in; sets an HttpOnly session cookie (the token is also returned for API clients) */
+        post: operations["login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign out */
+        post: operations["logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Current staff member */
+        get: operations["me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/shift": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Go on / off shift
+         * @description Going off returns to the team queue every active ticket without a reply to the customer in the last hour.
+         */
+        post: operations["setShift"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Teams with their calendars */
+        get: operations["listTeams"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/agents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Staff of the visible teams with their load (for transfer and dashboards) */
+        get: operations["listAgents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Latest notifications (SLA warnings, escalations, assignments) */
+        get: operations["notifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark notifications as read (all when ids are omitted) */
+        post: operations["readNotifications"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tickets/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Agent queue (mine / team / unassigned), sorted by SLA deadline */
+        get: operations["queue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tickets/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search by number, customer, subject and message text */
+        get: operations["searchTickets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tickets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ticket with correspondence (including internal notes) and history */
+        get: operations["getTicket"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tickets/{id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** History events after an id (catch-up after reconnect) */
+        get: operations["ticketEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Events of the visible teams after an id (queue/dashboard catch-up) */
+        get: operations["events"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tickets/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reply to the customer (sent after the undo window) or add an internal note
+         * @description 409 TICKET_HAS_NEW_MESSAGES when newer customer-visible messages exist and `confirm` is false.
+         */
+        post: operations["postMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/messages/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undo a scheduled reply (only within the undo window) */
+        post: operations["cancelReply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tickets/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change status (transition table in README) */
+        post: operations["changeStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tickets/{id}/priority": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change priority (SLA recomputed from creation) */
+        post: operations["changePriority"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tickets/{id}/team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move to another team (SLA recomputed with its calendar; goes to its queue) */
+        post: operations["changeTeam"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tickets/{id}/take": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** "Take it": assign an unassigned ticket to yourself */
+        post: operations["takeTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tickets/{id}/transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hand over to a colleague (agent: own or unassigned tickets; lead: any ticket of the team) */
+        post: operations["transferTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tickets/{id}/unassign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Return to the team queue (lead/admin, or the owner) */
+        post: operations["unassignTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tickets/{id}/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Merge this ticket (duplicate) into another ticket of the same customer */
+        post: operations["mergeTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/attachments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download an attachment (staff) */
+        get: operations["downloadAttachment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Agent load, unassigned queue, tickets at risk and breached (live via sockets) */
+        get: operations["dashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Report for tickets created in [from, to] (UTC dates): first response and resolution (median, p90, minutes), SLA share, ratings */
+        get: operations["report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a team with working hours, time zone and holidays */
+        post: operations["createTeam"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/teams/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update a team; SLA deadlines of its active tickets are recomputed with the new calendar */
+        put: operations["updateTeam"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/agents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All staff (including disabled) */
+        get: operations["adminListAgents"];
+        put?: never;
+        /** Add a staff member to teams with a ticket limit and languages */
+        post: operations["createAgent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/agents/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update teams, limit, languages, role
+         * @description A limit below the current number of open tickets is refused (409 AGENT_AT_CAPACITY).
+         */
+        put: operations["updateAgent"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/agents/{id}/disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Disable a staff member: off shift (unanswered tickets back to the queue), sessions revoked */
+        post: operations["disableAgent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/routing-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Routing rules in evaluation order (first match wins) */
+        get: operations["listRoutingRules"];
+        put?: never;
+        /** Rule by recipient address, subject keywords, language */
+        post: operations["createRoutingRule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/routing-rules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update a routing rule */
+        put: operations["updateRoutingRule"];
+        post?: never;
+        /** Delete a routing rule */
+        delete: operations["deleteRoutingRule"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/job-failures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Background jobs that exhausted their retries */
+        get: operations["jobFailures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/job-failures/{id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enqueue the failed job again (handlers are idempotent) */
+        post: operations["retryJobFailure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Contact form: new request (attachments up to 10 MB); the customer gets a mail with the number and a link */
+        post: operations["createTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/t/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ticket page opened from the e-mail link */
+        get: operations["portalTicket"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/t/{token}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Customer reply from the ticket page (reopens a resolved ticket) */
+        post: operations["portalReply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/t/{token}/attachments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download an attachment of a customer-visible message */
+        get: operations["portalAttachment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/surveys/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Satisfaction survey (valid 7 days; the rating can be changed meanwhile) */
+        get: operations["getSurvey"];
+        put?: never;
+        /** Rate the answer 1–5 with an optional comment */
+        post: operations["answerSurvey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inbound/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept an inbound e-mail (idempotent by Message-ID / content) */
+        post: operations["inboundEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/test/clock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Application clock */
+        get: operations["getClock"];
+        put?: never;
+        /** Move the application clock forward (tests and demos) */
+        post: operations["setClock"];
         delete?: never;
         options?: never;
         head?: never;
@@ -23,7 +735,1666 @@ export interface paths {
 }
 export type webhooks = Record<string, never>;
 export interface components {
-    schemas: never;
+    schemas: {
+        ErrorEnvelope: {
+            error: {
+                /** @enum {string} */
+                code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "PAYLOAD_TOO_LARGE" | "INTERNAL" | "INVALID_TRANSITION" | "AGENT_AT_CAPACITY" | "AGENT_NOT_ON_SHIFT" | "AGENT_NOT_IN_TEAM" | "ALREADY_ASSIGNED" | "TICKET_HAS_NEW_MESSAGES" | "ALREADY_SENT" | "MERGE_NOT_ALLOWED" | "TICKET_MERGED" | "LINK_EXPIRED" | "SURVEY_EXPIRED" | "DUPLICATE";
+                message: string;
+                details?: {
+                    issues?: {
+                        path: string;
+                        message: string;
+                    }[];
+                } & {
+                    [key: string]: unknown;
+                };
+            };
+            requestId: string;
+        };
+        ErrorEnvelopeInput: {
+            error: {
+                /** @enum {string} */
+                code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "PAYLOAD_TOO_LARGE" | "INTERNAL" | "INVALID_TRANSITION" | "AGENT_AT_CAPACITY" | "AGENT_NOT_ON_SHIFT" | "AGENT_NOT_IN_TEAM" | "ALREADY_ASSIGNED" | "TICKET_HAS_NEW_MESSAGES" | "ALREADY_SENT" | "MERGE_NOT_ALLOWED" | "TICKET_MERGED" | "LINK_EXPIRED" | "SURVEY_EXPIRED" | "DUPLICATE";
+                message: string;
+                details?: {
+                    issues?: {
+                        path: string;
+                        message: string;
+                    }[];
+                } & {
+                    [key: string]: unknown;
+                };
+            };
+            requestId: string;
+        };
+        UserRef: {
+            id: number;
+            name: string;
+        };
+        UserRefInput: {
+            id: number;
+            name: string;
+        };
+        CustomerRef: {
+            id: number;
+            email: string;
+            name: string | null;
+        };
+        CustomerRefInput: {
+            id: number;
+            email: string;
+            name: string | null;
+        };
+        SlaClock: {
+            /** @description null while the clock is paused or stopped */
+            dueAt: string | null;
+            /** @description ISO 8601 date-time */
+            warnAt: string | null;
+            /** @description ISO 8601 date-time */
+            warnedAt: string | null;
+            /** @description ISO 8601 date-time */
+            breachedAt: string | null;
+            met: boolean | null;
+        };
+        SlaClockInput: {
+            /** @description null while the clock is paused or stopped */
+            dueAt: string | null;
+            /** @description ISO 8601 date-time */
+            warnAt: string | null;
+            /** @description ISO 8601 date-time */
+            warnedAt: string | null;
+            /** @description ISO 8601 date-time */
+            breachedAt: string | null;
+            met: boolean | null;
+        };
+        TicketSummary: {
+            id: number;
+            /** @description HD-000123 */
+            ref: string;
+            subject: string;
+            /** @enum {string} */
+            status: "new" | "open" | "waiting_customer" | "on_hold" | "resolved" | "closed";
+            /** @enum {string} */
+            priority: "urgent" | "high" | "normal" | "low";
+            language: string;
+            /** @enum {string} */
+            channel: "email" | "web";
+            teamId: number;
+            assignee: {
+                id: number;
+                name: string;
+            } | null;
+            customer: {
+                id: number;
+                email: string;
+                name: string | null;
+            };
+            /** @description ISO 8601 date-time */
+            createdAt: string;
+            /** @description ISO 8601 date-time */
+            updatedAt: string;
+            /** @description ISO 8601 date-time */
+            firstResponseAt: string | null;
+            /** @description nearest pending deadline (queue order) */
+            slaNextDueAt: string | null;
+            /** @description ISO 8601 date-time */
+            slaPausedAt: string | null;
+            firstResponse: {
+                /** @description null while the clock is paused or stopped */
+                dueAt: string | null;
+                /** @description ISO 8601 date-time */
+                warnAt: string | null;
+                /** @description ISO 8601 date-time */
+                warnedAt: string | null;
+                /** @description ISO 8601 date-time */
+                breachedAt: string | null;
+                met: boolean | null;
+            };
+            resolution: {
+                /** @description null while the clock is paused or stopped */
+                dueAt: string | null;
+                /** @description ISO 8601 date-time */
+                warnAt: string | null;
+                /** @description ISO 8601 date-time */
+                warnedAt: string | null;
+                /** @description ISO 8601 date-time */
+                breachedAt: string | null;
+                met: boolean | null;
+            };
+            mergedIntoId: number | null;
+            parentTicketId: number | null;
+            version: number;
+        };
+        TicketSummaryInput: {
+            id: number;
+            /** @description HD-000123 */
+            ref: string;
+            subject: string;
+            /** @enum {string} */
+            status: "new" | "open" | "waiting_customer" | "on_hold" | "resolved" | "closed";
+            /** @enum {string} */
+            priority: "urgent" | "high" | "normal" | "low";
+            language: string;
+            /** @enum {string} */
+            channel: "email" | "web";
+            teamId: number;
+            assignee: {
+                id: number;
+                name: string;
+            } | null;
+            customer: {
+                id: number;
+                email: string;
+                name: string | null;
+            };
+            /** @description ISO 8601 date-time */
+            createdAt: string;
+            /** @description ISO 8601 date-time */
+            updatedAt: string;
+            /** @description ISO 8601 date-time */
+            firstResponseAt: string | null;
+            /** @description nearest pending deadline (queue order) */
+            slaNextDueAt: string | null;
+            /** @description ISO 8601 date-time */
+            slaPausedAt: string | null;
+            firstResponse: {
+                /** @description null while the clock is paused or stopped */
+                dueAt: string | null;
+                /** @description ISO 8601 date-time */
+                warnAt: string | null;
+                /** @description ISO 8601 date-time */
+                warnedAt: string | null;
+                /** @description ISO 8601 date-time */
+                breachedAt: string | null;
+                met: boolean | null;
+            };
+            resolution: {
+                /** @description null while the clock is paused or stopped */
+                dueAt: string | null;
+                /** @description ISO 8601 date-time */
+                warnAt: string | null;
+                /** @description ISO 8601 date-time */
+                warnedAt: string | null;
+                /** @description ISO 8601 date-time */
+                breachedAt: string | null;
+                met: boolean | null;
+            };
+            mergedIntoId: number | null;
+            parentTicketId: number | null;
+            version: number;
+        };
+        TicketList: {
+            items: {
+                id: number;
+                /** @description HD-000123 */
+                ref: string;
+                subject: string;
+                /** @enum {string} */
+                status: "new" | "open" | "waiting_customer" | "on_hold" | "resolved" | "closed";
+                /** @enum {string} */
+                priority: "urgent" | "high" | "normal" | "low";
+                language: string;
+                /** @enum {string} */
+                channel: "email" | "web";
+                teamId: number;
+                assignee: {
+                    id: number;
+                    name: string;
+                } | null;
+                customer: {
+                    id: number;
+                    email: string;
+                    name: string | null;
+                };
+                /** @description ISO 8601 date-time */
+                createdAt: string;
+                /** @description ISO 8601 date-time */
+                updatedAt: string;
+                /** @description ISO 8601 date-time */
+                firstResponseAt: string | null;
+                /** @description nearest pending deadline (queue order) */
+                slaNextDueAt: string | null;
+                /** @description ISO 8601 date-time */
+                slaPausedAt: string | null;
+                firstResponse: {
+                    /** @description null while the clock is paused or stopped */
+                    dueAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnedAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    breachedAt: string | null;
+                    met: boolean | null;
+                };
+                resolution: {
+                    /** @description null while the clock is paused or stopped */
+                    dueAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnedAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    breachedAt: string | null;
+                    met: boolean | null;
+                };
+                mergedIntoId: number | null;
+                parentTicketId: number | null;
+                version: number;
+            }[];
+            /** @description server clock; remaining SLA = dueAt − serverNow */
+            serverNow: string;
+        };
+        TicketListInput: {
+            items: {
+                id: number;
+                /** @description HD-000123 */
+                ref: string;
+                subject: string;
+                /** @enum {string} */
+                status: "new" | "open" | "waiting_customer" | "on_hold" | "resolved" | "closed";
+                /** @enum {string} */
+                priority: "urgent" | "high" | "normal" | "low";
+                language: string;
+                /** @enum {string} */
+                channel: "email" | "web";
+                teamId: number;
+                assignee: {
+                    id: number;
+                    name: string;
+                } | null;
+                customer: {
+                    id: number;
+                    email: string;
+                    name: string | null;
+                };
+                /** @description ISO 8601 date-time */
+                createdAt: string;
+                /** @description ISO 8601 date-time */
+                updatedAt: string;
+                /** @description ISO 8601 date-time */
+                firstResponseAt: string | null;
+                /** @description nearest pending deadline (queue order) */
+                slaNextDueAt: string | null;
+                /** @description ISO 8601 date-time */
+                slaPausedAt: string | null;
+                firstResponse: {
+                    /** @description null while the clock is paused or stopped */
+                    dueAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnedAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    breachedAt: string | null;
+                    met: boolean | null;
+                };
+                resolution: {
+                    /** @description null while the clock is paused or stopped */
+                    dueAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnedAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    breachedAt: string | null;
+                    met: boolean | null;
+                };
+                mergedIntoId: number | null;
+                parentTicketId: number | null;
+                version: number;
+            }[];
+            /** @description server clock; remaining SLA = dueAt − serverNow */
+            serverNow: string;
+        };
+        AttachmentInfo: {
+            id: number;
+            filename: string;
+            contentType: string;
+            size: number;
+        };
+        AttachmentInfoInput: {
+            id: number;
+            filename: string;
+            contentType: string;
+            size: number;
+        };
+        MessageView: {
+            id: number;
+            ticketId: number;
+            originalTicketId: number;
+            /** @enum {string} */
+            kind: "customer" | "reply" | "note" | "system";
+            author: {
+                /** @enum {string} */
+                type: "customer" | "staff" | "system";
+                id: number | null;
+                name: string | null;
+            };
+            body: string;
+            /** @description ISO 8601 date-time */
+            createdAt: string;
+            /** @enum {string|null} */
+            deliveryStatus: "scheduled" | "sent" | "cancelled" | null;
+            /** @description ISO 8601 date-time */
+            sendAt: string | null;
+            /** @description ISO 8601 date-time */
+            sentAt: string | null;
+            attachments: {
+                id: number;
+                filename: string;
+                contentType: string;
+                size: number;
+            }[];
+        };
+        MessageViewInput: {
+            id: number;
+            ticketId: number;
+            originalTicketId: number;
+            /** @enum {string} */
+            kind: "customer" | "reply" | "note" | "system";
+            author: {
+                /** @enum {string} */
+                type: "customer" | "staff" | "system";
+                id: number | null;
+                name: string | null;
+            };
+            body: string;
+            /** @description ISO 8601 date-time */
+            createdAt: string;
+            /** @enum {string|null} */
+            deliveryStatus: "scheduled" | "sent" | "cancelled" | null;
+            /** @description ISO 8601 date-time */
+            sendAt: string | null;
+            /** @description ISO 8601 date-time */
+            sentAt: string | null;
+            attachments: {
+                id: number;
+                filename: string;
+                contentType: string;
+                size: number;
+            }[];
+        };
+        EventView: {
+            id: number;
+            ticketId: number;
+            teamId: number;
+            type: string;
+            actorUserId: number | null;
+            actorName: string | null;
+            actorKind: string;
+            data: {
+                [key: string]: unknown;
+            };
+            /** @description ISO 8601 date-time */
+            createdAt: string;
+        };
+        EventViewInput: {
+            id: number;
+            ticketId: number;
+            teamId: number;
+            type: string;
+            actorUserId: number | null;
+            actorName: string | null;
+            actorKind: string;
+            data: {
+                [key: string]: unknown;
+            };
+            /** @description ISO 8601 date-time */
+            createdAt: string;
+        };
+        TicketDetail: {
+            ticket: {
+                id: number;
+                /** @description HD-000123 */
+                ref: string;
+                subject: string;
+                /** @enum {string} */
+                status: "new" | "open" | "waiting_customer" | "on_hold" | "resolved" | "closed";
+                /** @enum {string} */
+                priority: "urgent" | "high" | "normal" | "low";
+                language: string;
+                /** @enum {string} */
+                channel: "email" | "web";
+                teamId: number;
+                assignee: {
+                    id: number;
+                    name: string;
+                } | null;
+                customer: {
+                    id: number;
+                    email: string;
+                    name: string | null;
+                };
+                /** @description ISO 8601 date-time */
+                createdAt: string;
+                /** @description ISO 8601 date-time */
+                updatedAt: string;
+                /** @description ISO 8601 date-time */
+                firstResponseAt: string | null;
+                /** @description nearest pending deadline (queue order) */
+                slaNextDueAt: string | null;
+                /** @description ISO 8601 date-time */
+                slaPausedAt: string | null;
+                firstResponse: {
+                    /** @description null while the clock is paused or stopped */
+                    dueAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnedAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    breachedAt: string | null;
+                    met: boolean | null;
+                };
+                resolution: {
+                    /** @description null while the clock is paused or stopped */
+                    dueAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnedAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    breachedAt: string | null;
+                    met: boolean | null;
+                };
+                mergedIntoId: number | null;
+                parentTicketId: number | null;
+                version: number;
+            };
+            team: {
+                id: number;
+                name: string;
+                timezone: string;
+            };
+            messages: {
+                id: number;
+                ticketId: number;
+                originalTicketId: number;
+                /** @enum {string} */
+                kind: "customer" | "reply" | "note" | "system";
+                author: {
+                    /** @enum {string} */
+                    type: "customer" | "staff" | "system";
+                    id: number | null;
+                    name: string | null;
+                };
+                body: string;
+                /** @description ISO 8601 date-time */
+                createdAt: string;
+                /** @enum {string|null} */
+                deliveryStatus: "scheduled" | "sent" | "cancelled" | null;
+                /** @description ISO 8601 date-time */
+                sendAt: string | null;
+                /** @description ISO 8601 date-time */
+                sentAt: string | null;
+                attachments: {
+                    id: number;
+                    filename: string;
+                    contentType: string;
+                    size: number;
+                }[];
+            }[];
+            events: {
+                id: number;
+                ticketId: number;
+                teamId: number;
+                type: string;
+                actorUserId: number | null;
+                actorName: string | null;
+                actorKind: string;
+                data: {
+                    [key: string]: unknown;
+                };
+                /** @description ISO 8601 date-time */
+                createdAt: string;
+            }[];
+            mergedChildren: {
+                id: number;
+                ref: string;
+            }[];
+            allowedStatuses: ("new" | "open" | "waiting_customer" | "on_hold" | "resolved" | "closed")[];
+            /** @description ISO 8601 date-time */
+            serverNow: string;
+        };
+        TicketDetailInput: {
+            ticket: {
+                id: number;
+                /** @description HD-000123 */
+                ref: string;
+                subject: string;
+                /** @enum {string} */
+                status: "new" | "open" | "waiting_customer" | "on_hold" | "resolved" | "closed";
+                /** @enum {string} */
+                priority: "urgent" | "high" | "normal" | "low";
+                language: string;
+                /** @enum {string} */
+                channel: "email" | "web";
+                teamId: number;
+                assignee: {
+                    id: number;
+                    name: string;
+                } | null;
+                customer: {
+                    id: number;
+                    email: string;
+                    name: string | null;
+                };
+                /** @description ISO 8601 date-time */
+                createdAt: string;
+                /** @description ISO 8601 date-time */
+                updatedAt: string;
+                /** @description ISO 8601 date-time */
+                firstResponseAt: string | null;
+                /** @description nearest pending deadline (queue order) */
+                slaNextDueAt: string | null;
+                /** @description ISO 8601 date-time */
+                slaPausedAt: string | null;
+                firstResponse: {
+                    /** @description null while the clock is paused or stopped */
+                    dueAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnedAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    breachedAt: string | null;
+                    met: boolean | null;
+                };
+                resolution: {
+                    /** @description null while the clock is paused or stopped */
+                    dueAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnedAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    breachedAt: string | null;
+                    met: boolean | null;
+                };
+                mergedIntoId: number | null;
+                parentTicketId: number | null;
+                version: number;
+            };
+            team: {
+                id: number;
+                name: string;
+                timezone: string;
+            };
+            messages: {
+                id: number;
+                ticketId: number;
+                originalTicketId: number;
+                /** @enum {string} */
+                kind: "customer" | "reply" | "note" | "system";
+                author: {
+                    /** @enum {string} */
+                    type: "customer" | "staff" | "system";
+                    id: number | null;
+                    name: string | null;
+                };
+                body: string;
+                /** @description ISO 8601 date-time */
+                createdAt: string;
+                /** @enum {string|null} */
+                deliveryStatus: "scheduled" | "sent" | "cancelled" | null;
+                /** @description ISO 8601 date-time */
+                sendAt: string | null;
+                /** @description ISO 8601 date-time */
+                sentAt: string | null;
+                attachments: {
+                    id: number;
+                    filename: string;
+                    contentType: string;
+                    size: number;
+                }[];
+            }[];
+            events: {
+                id: number;
+                ticketId: number;
+                teamId: number;
+                type: string;
+                actorUserId: number | null;
+                actorName: string | null;
+                actorKind: string;
+                data: {
+                    [key: string]: unknown;
+                };
+                /** @description ISO 8601 date-time */
+                createdAt: string;
+            }[];
+            mergedChildren: {
+                id: number;
+                ref: string;
+            }[];
+            allowedStatuses: ("new" | "open" | "waiting_customer" | "on_hold" | "resolved" | "closed")[];
+            /** @description ISO 8601 date-time */
+            serverNow: string;
+        };
+        EventsPage: {
+            items: {
+                id: number;
+                ticketId: number;
+                teamId: number;
+                type: string;
+                actorUserId: number | null;
+                actorName: string | null;
+                actorKind: string;
+                data: {
+                    [key: string]: unknown;
+                };
+                /** @description ISO 8601 date-time */
+                createdAt: string;
+            }[];
+            /** @description ISO 8601 date-time */
+            serverNow: string;
+        };
+        EventsPageInput: {
+            items: {
+                id: number;
+                ticketId: number;
+                teamId: number;
+                type: string;
+                actorUserId: number | null;
+                actorName: string | null;
+                actorKind: string;
+                data: {
+                    [key: string]: unknown;
+                };
+                /** @description ISO 8601 date-time */
+                createdAt: string;
+            }[];
+            /** @description ISO 8601 date-time */
+            serverNow: string;
+        };
+        NewMessagesConflict: {
+            error: {
+                /** @enum {string} */
+                code: "TICKET_HAS_NEW_MESSAGES";
+                message: string;
+                details: {
+                    messages: {
+                        id: number;
+                        ticketId: number;
+                        originalTicketId: number;
+                        /** @enum {string} */
+                        kind: "customer" | "reply" | "note" | "system";
+                        author: {
+                            /** @enum {string} */
+                            type: "customer" | "staff" | "system";
+                            id: number | null;
+                            name: string | null;
+                        };
+                        body: string;
+                        /** @description ISO 8601 date-time */
+                        createdAt: string;
+                        /** @enum {string|null} */
+                        deliveryStatus: "scheduled" | "sent" | "cancelled" | null;
+                        /** @description ISO 8601 date-time */
+                        sendAt: string | null;
+                        /** @description ISO 8601 date-time */
+                        sentAt: string | null;
+                        attachments: {
+                            id: number;
+                            filename: string;
+                            contentType: string;
+                            size: number;
+                        }[];
+                    }[];
+                    lastMessageId: number;
+                };
+            };
+            requestId: string;
+        };
+        NewMessagesConflictInput: {
+            error: {
+                /** @enum {string} */
+                code: "TICKET_HAS_NEW_MESSAGES";
+                message: string;
+                details: {
+                    messages: {
+                        id: number;
+                        ticketId: number;
+                        originalTicketId: number;
+                        /** @enum {string} */
+                        kind: "customer" | "reply" | "note" | "system";
+                        author: {
+                            /** @enum {string} */
+                            type: "customer" | "staff" | "system";
+                            id: number | null;
+                            name: string | null;
+                        };
+                        body: string;
+                        /** @description ISO 8601 date-time */
+                        createdAt: string;
+                        /** @enum {string|null} */
+                        deliveryStatus: "scheduled" | "sent" | "cancelled" | null;
+                        /** @description ISO 8601 date-time */
+                        sendAt: string | null;
+                        /** @description ISO 8601 date-time */
+                        sentAt: string | null;
+                        attachments: {
+                            id: number;
+                            filename: string;
+                            contentType: string;
+                            size: number;
+                        }[];
+                    }[];
+                    lastMessageId: number;
+                };
+            };
+            requestId: string;
+        };
+        Me: {
+            id: number;
+            email: string;
+            name: string;
+            /** @enum {string} */
+            role: "agent" | "lead" | "admin";
+            teamIds: number[];
+            onShift: boolean;
+            openCount: number;
+            maxOpenTickets: number;
+            languages: string[];
+        };
+        MeInput: {
+            id: number;
+            email: string;
+            name: string;
+            /** @enum {string} */
+            role: "agent" | "lead" | "admin";
+            teamIds: number[];
+            onShift: boolean;
+            openCount: number;
+            maxOpenTickets: number;
+            languages: string[];
+        };
+        LoginResult: {
+            user: {
+                id: number;
+                email: string;
+                name: string;
+                /** @enum {string} */
+                role: "agent" | "lead" | "admin";
+                teamIds: number[];
+                onShift: boolean;
+                openCount: number;
+                maxOpenTickets: number;
+                languages: string[];
+            };
+            token: string;
+            /** @description ISO 8601 date-time */
+            expiresAt: string;
+        };
+        LoginResultInput: {
+            user: {
+                id: number;
+                email: string;
+                name: string;
+                /** @enum {string} */
+                role: "agent" | "lead" | "admin";
+                teamIds: number[];
+                onShift: boolean;
+                openCount: number;
+                maxOpenTickets: number;
+                languages: string[];
+            };
+            token: string;
+            /** @description ISO 8601 date-time */
+            expiresAt: string;
+        };
+        TeamView: {
+            id: number;
+            name: string;
+            timezone: string;
+            weekly: {
+                start: string;
+                end: string;
+            }[][];
+            holidays: string[];
+            dayLengthMinutes: number | null;
+            defaultLanguage: string;
+        };
+        TeamViewInput: {
+            id: number;
+            name: string;
+            timezone: string;
+            weekly: {
+                start: string;
+                end: string;
+            }[][];
+            holidays: string[];
+            dayLengthMinutes: number | null;
+            defaultLanguage: string;
+        };
+        AgentView: {
+            id: number;
+            email: string;
+            name: string;
+            /** @enum {string} */
+            role: "agent" | "lead" | "admin";
+            teamIds: number[];
+            onShift: boolean;
+            openCount: number;
+            maxOpenTickets: number;
+            languages: string[];
+            /** @description ISO 8601 date-time */
+            lastAssignedAt: string | null;
+            disabled: boolean;
+        };
+        AgentViewInput: {
+            id: number;
+            email: string;
+            name: string;
+            /** @enum {string} */
+            role: "agent" | "lead" | "admin";
+            teamIds: number[];
+            onShift: boolean;
+            openCount: number;
+            maxOpenTickets: number;
+            languages: string[];
+            /** @description ISO 8601 date-time */
+            lastAssignedAt: string | null;
+            disabled: boolean;
+        };
+        RoutingRuleView: {
+            id: number;
+            name: string;
+            position: number;
+            toAddress: string | null;
+            subjectKeywords: string[];
+            language: string | null;
+            teamId: number;
+            /** @enum {string|null} */
+            priority: "urgent" | "high" | "normal" | "low" | null;
+            enabled: boolean;
+        };
+        RoutingRuleViewInput: {
+            id: number;
+            name: string;
+            position: number;
+            toAddress: string | null;
+            subjectKeywords: string[];
+            language: string | null;
+            teamId: number;
+            /** @enum {string|null} */
+            priority: "urgent" | "high" | "normal" | "low" | null;
+            enabled: boolean;
+        };
+        NotificationView: {
+            id: number;
+            type: string;
+            ticketId: number | null;
+            data: {
+                [key: string]: unknown;
+            };
+            /** @description ISO 8601 date-time */
+            createdAt: string;
+            /** @description ISO 8601 date-time */
+            readAt: string | null;
+        };
+        NotificationViewInput: {
+            id: number;
+            type: string;
+            ticketId: number | null;
+            data: {
+                [key: string]: unknown;
+            };
+            /** @description ISO 8601 date-time */
+            createdAt: string;
+            /** @description ISO 8601 date-time */
+            readAt: string | null;
+        };
+        NotificationList: {
+            items: {
+                id: number;
+                type: string;
+                ticketId: number | null;
+                data: {
+                    [key: string]: unknown;
+                };
+                /** @description ISO 8601 date-time */
+                createdAt: string;
+                /** @description ISO 8601 date-time */
+                readAt: string | null;
+            }[];
+            unread: number;
+        };
+        NotificationListInput: {
+            items: {
+                id: number;
+                type: string;
+                ticketId: number | null;
+                data: {
+                    [key: string]: unknown;
+                };
+                /** @description ISO 8601 date-time */
+                createdAt: string;
+                /** @description ISO 8601 date-time */
+                readAt: string | null;
+            }[];
+            unread: number;
+        };
+        Dashboard: {
+            teams: {
+                id: number;
+                name: string;
+                unassigned: number;
+                active: number;
+                atRisk: number;
+                breached: number;
+            }[];
+            agents: {
+                id: number;
+                email: string;
+                name: string;
+                /** @enum {string} */
+                role: "agent" | "lead" | "admin";
+                teamIds: number[];
+                onShift: boolean;
+                openCount: number;
+                maxOpenTickets: number;
+                languages: string[];
+                /** @description ISO 8601 date-time */
+                lastAssignedAt: string | null;
+                disabled: boolean;
+            }[];
+            unassigned: {
+                id: number;
+                /** @description HD-000123 */
+                ref: string;
+                subject: string;
+                /** @enum {string} */
+                status: "new" | "open" | "waiting_customer" | "on_hold" | "resolved" | "closed";
+                /** @enum {string} */
+                priority: "urgent" | "high" | "normal" | "low";
+                language: string;
+                /** @enum {string} */
+                channel: "email" | "web";
+                teamId: number;
+                assignee: {
+                    id: number;
+                    name: string;
+                } | null;
+                customer: {
+                    id: number;
+                    email: string;
+                    name: string | null;
+                };
+                /** @description ISO 8601 date-time */
+                createdAt: string;
+                /** @description ISO 8601 date-time */
+                updatedAt: string;
+                /** @description ISO 8601 date-time */
+                firstResponseAt: string | null;
+                /** @description nearest pending deadline (queue order) */
+                slaNextDueAt: string | null;
+                /** @description ISO 8601 date-time */
+                slaPausedAt: string | null;
+                firstResponse: {
+                    /** @description null while the clock is paused or stopped */
+                    dueAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnedAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    breachedAt: string | null;
+                    met: boolean | null;
+                };
+                resolution: {
+                    /** @description null while the clock is paused or stopped */
+                    dueAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnedAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    breachedAt: string | null;
+                    met: boolean | null;
+                };
+                mergedIntoId: number | null;
+                parentTicketId: number | null;
+                version: number;
+            }[];
+            atRisk: {
+                id: number;
+                /** @description HD-000123 */
+                ref: string;
+                subject: string;
+                /** @enum {string} */
+                status: "new" | "open" | "waiting_customer" | "on_hold" | "resolved" | "closed";
+                /** @enum {string} */
+                priority: "urgent" | "high" | "normal" | "low";
+                language: string;
+                /** @enum {string} */
+                channel: "email" | "web";
+                teamId: number;
+                assignee: {
+                    id: number;
+                    name: string;
+                } | null;
+                customer: {
+                    id: number;
+                    email: string;
+                    name: string | null;
+                };
+                /** @description ISO 8601 date-time */
+                createdAt: string;
+                /** @description ISO 8601 date-time */
+                updatedAt: string;
+                /** @description ISO 8601 date-time */
+                firstResponseAt: string | null;
+                /** @description nearest pending deadline (queue order) */
+                slaNextDueAt: string | null;
+                /** @description ISO 8601 date-time */
+                slaPausedAt: string | null;
+                firstResponse: {
+                    /** @description null while the clock is paused or stopped */
+                    dueAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnedAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    breachedAt: string | null;
+                    met: boolean | null;
+                };
+                resolution: {
+                    /** @description null while the clock is paused or stopped */
+                    dueAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnedAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    breachedAt: string | null;
+                    met: boolean | null;
+                };
+                mergedIntoId: number | null;
+                parentTicketId: number | null;
+                version: number;
+            }[];
+            breached: {
+                id: number;
+                /** @description HD-000123 */
+                ref: string;
+                subject: string;
+                /** @enum {string} */
+                status: "new" | "open" | "waiting_customer" | "on_hold" | "resolved" | "closed";
+                /** @enum {string} */
+                priority: "urgent" | "high" | "normal" | "low";
+                language: string;
+                /** @enum {string} */
+                channel: "email" | "web";
+                teamId: number;
+                assignee: {
+                    id: number;
+                    name: string;
+                } | null;
+                customer: {
+                    id: number;
+                    email: string;
+                    name: string | null;
+                };
+                /** @description ISO 8601 date-time */
+                createdAt: string;
+                /** @description ISO 8601 date-time */
+                updatedAt: string;
+                /** @description ISO 8601 date-time */
+                firstResponseAt: string | null;
+                /** @description nearest pending deadline (queue order) */
+                slaNextDueAt: string | null;
+                /** @description ISO 8601 date-time */
+                slaPausedAt: string | null;
+                firstResponse: {
+                    /** @description null while the clock is paused or stopped */
+                    dueAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnedAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    breachedAt: string | null;
+                    met: boolean | null;
+                };
+                resolution: {
+                    /** @description null while the clock is paused or stopped */
+                    dueAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnedAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    breachedAt: string | null;
+                    met: boolean | null;
+                };
+                mergedIntoId: number | null;
+                parentTicketId: number | null;
+                version: number;
+            }[];
+            /** @description ISO 8601 date-time */
+            serverNow: string;
+        };
+        DashboardInput: {
+            teams: {
+                id: number;
+                name: string;
+                unassigned: number;
+                active: number;
+                atRisk: number;
+                breached: number;
+            }[];
+            agents: {
+                id: number;
+                email: string;
+                name: string;
+                /** @enum {string} */
+                role: "agent" | "lead" | "admin";
+                teamIds: number[];
+                onShift: boolean;
+                openCount: number;
+                maxOpenTickets: number;
+                languages: string[];
+                /** @description ISO 8601 date-time */
+                lastAssignedAt: string | null;
+                disabled: boolean;
+            }[];
+            unassigned: {
+                id: number;
+                /** @description HD-000123 */
+                ref: string;
+                subject: string;
+                /** @enum {string} */
+                status: "new" | "open" | "waiting_customer" | "on_hold" | "resolved" | "closed";
+                /** @enum {string} */
+                priority: "urgent" | "high" | "normal" | "low";
+                language: string;
+                /** @enum {string} */
+                channel: "email" | "web";
+                teamId: number;
+                assignee: {
+                    id: number;
+                    name: string;
+                } | null;
+                customer: {
+                    id: number;
+                    email: string;
+                    name: string | null;
+                };
+                /** @description ISO 8601 date-time */
+                createdAt: string;
+                /** @description ISO 8601 date-time */
+                updatedAt: string;
+                /** @description ISO 8601 date-time */
+                firstResponseAt: string | null;
+                /** @description nearest pending deadline (queue order) */
+                slaNextDueAt: string | null;
+                /** @description ISO 8601 date-time */
+                slaPausedAt: string | null;
+                firstResponse: {
+                    /** @description null while the clock is paused or stopped */
+                    dueAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnedAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    breachedAt: string | null;
+                    met: boolean | null;
+                };
+                resolution: {
+                    /** @description null while the clock is paused or stopped */
+                    dueAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnedAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    breachedAt: string | null;
+                    met: boolean | null;
+                };
+                mergedIntoId: number | null;
+                parentTicketId: number | null;
+                version: number;
+            }[];
+            atRisk: {
+                id: number;
+                /** @description HD-000123 */
+                ref: string;
+                subject: string;
+                /** @enum {string} */
+                status: "new" | "open" | "waiting_customer" | "on_hold" | "resolved" | "closed";
+                /** @enum {string} */
+                priority: "urgent" | "high" | "normal" | "low";
+                language: string;
+                /** @enum {string} */
+                channel: "email" | "web";
+                teamId: number;
+                assignee: {
+                    id: number;
+                    name: string;
+                } | null;
+                customer: {
+                    id: number;
+                    email: string;
+                    name: string | null;
+                };
+                /** @description ISO 8601 date-time */
+                createdAt: string;
+                /** @description ISO 8601 date-time */
+                updatedAt: string;
+                /** @description ISO 8601 date-time */
+                firstResponseAt: string | null;
+                /** @description nearest pending deadline (queue order) */
+                slaNextDueAt: string | null;
+                /** @description ISO 8601 date-time */
+                slaPausedAt: string | null;
+                firstResponse: {
+                    /** @description null while the clock is paused or stopped */
+                    dueAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnedAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    breachedAt: string | null;
+                    met: boolean | null;
+                };
+                resolution: {
+                    /** @description null while the clock is paused or stopped */
+                    dueAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnedAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    breachedAt: string | null;
+                    met: boolean | null;
+                };
+                mergedIntoId: number | null;
+                parentTicketId: number | null;
+                version: number;
+            }[];
+            breached: {
+                id: number;
+                /** @description HD-000123 */
+                ref: string;
+                subject: string;
+                /** @enum {string} */
+                status: "new" | "open" | "waiting_customer" | "on_hold" | "resolved" | "closed";
+                /** @enum {string} */
+                priority: "urgent" | "high" | "normal" | "low";
+                language: string;
+                /** @enum {string} */
+                channel: "email" | "web";
+                teamId: number;
+                assignee: {
+                    id: number;
+                    name: string;
+                } | null;
+                customer: {
+                    id: number;
+                    email: string;
+                    name: string | null;
+                };
+                /** @description ISO 8601 date-time */
+                createdAt: string;
+                /** @description ISO 8601 date-time */
+                updatedAt: string;
+                /** @description ISO 8601 date-time */
+                firstResponseAt: string | null;
+                /** @description nearest pending deadline (queue order) */
+                slaNextDueAt: string | null;
+                /** @description ISO 8601 date-time */
+                slaPausedAt: string | null;
+                firstResponse: {
+                    /** @description null while the clock is paused or stopped */
+                    dueAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnedAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    breachedAt: string | null;
+                    met: boolean | null;
+                };
+                resolution: {
+                    /** @description null while the clock is paused or stopped */
+                    dueAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    warnedAt: string | null;
+                    /** @description ISO 8601 date-time */
+                    breachedAt: string | null;
+                    met: boolean | null;
+                };
+                mergedIntoId: number | null;
+                parentTicketId: number | null;
+                version: number;
+            }[];
+            /** @description ISO 8601 date-time */
+            serverNow: string;
+        };
+        Report: {
+            from: string;
+            to: string;
+            total: {
+                tickets: number;
+                firstResponseMedianMin: number | null;
+                firstResponseP90Min: number | null;
+                resolutionMedianMin: number | null;
+                resolutionP90Min: number | null;
+                /** @description 0..1, tickets that met both clocks among those with a verdict */
+                slaMetShare: number | null;
+                ratingAvg: number | null;
+                ratings: number;
+            };
+            byTeam: {
+                tickets: number;
+                firstResponseMedianMin: number | null;
+                firstResponseP90Min: number | null;
+                resolutionMedianMin: number | null;
+                resolutionP90Min: number | null;
+                /** @description 0..1, tickets that met both clocks among those with a verdict */
+                slaMetShare: number | null;
+                ratingAvg: number | null;
+                ratings: number;
+                teamId: number;
+                name: string;
+            }[];
+            byAgent: {
+                tickets: number;
+                firstResponseMedianMin: number | null;
+                firstResponseP90Min: number | null;
+                resolutionMedianMin: number | null;
+                resolutionP90Min: number | null;
+                /** @description 0..1, tickets that met both clocks among those with a verdict */
+                slaMetShare: number | null;
+                ratingAvg: number | null;
+                ratings: number;
+                agentId: number;
+                name: string;
+            }[];
+            tookMs: number;
+        };
+        ReportInput: {
+            from: string;
+            to: string;
+            total: {
+                tickets: number;
+                firstResponseMedianMin: number | null;
+                firstResponseP90Min: number | null;
+                resolutionMedianMin: number | null;
+                resolutionP90Min: number | null;
+                /** @description 0..1, tickets that met both clocks among those with a verdict */
+                slaMetShare: number | null;
+                ratingAvg: number | null;
+                ratings: number;
+            };
+            byTeam: {
+                tickets: number;
+                firstResponseMedianMin: number | null;
+                firstResponseP90Min: number | null;
+                resolutionMedianMin: number | null;
+                resolutionP90Min: number | null;
+                /** @description 0..1, tickets that met both clocks among those with a verdict */
+                slaMetShare: number | null;
+                ratingAvg: number | null;
+                ratings: number;
+                teamId: number;
+                name: string;
+            }[];
+            byAgent: {
+                tickets: number;
+                firstResponseMedianMin: number | null;
+                firstResponseP90Min: number | null;
+                resolutionMedianMin: number | null;
+                resolutionP90Min: number | null;
+                /** @description 0..1, tickets that met both clocks among those with a verdict */
+                slaMetShare: number | null;
+                ratingAvg: number | null;
+                ratings: number;
+                agentId: number;
+                name: string;
+            }[];
+            tookMs: number;
+        };
+        PortalView: {
+            ticket: {
+                id: number;
+                ref: string;
+                subject: string;
+                /** @enum {string} */
+                status: "new" | "open" | "waiting_customer" | "on_hold" | "resolved" | "closed";
+                /** @description ISO 8601 date-time */
+                createdAt: string;
+                closed: boolean;
+            };
+            messages: {
+                id: number;
+                ticketId: number;
+                originalTicketId: number;
+                /** @enum {string} */
+                kind: "customer" | "reply" | "note" | "system";
+                author: {
+                    /** @enum {string} */
+                    type: "customer" | "staff" | "system";
+                    id: number | null;
+                    name: string | null;
+                };
+                body: string;
+                /** @description ISO 8601 date-time */
+                createdAt: string;
+                /** @enum {string|null} */
+                deliveryStatus: "scheduled" | "sent" | "cancelled" | null;
+                /** @description ISO 8601 date-time */
+                sendAt: string | null;
+                /** @description ISO 8601 date-time */
+                sentAt: string | null;
+                attachments: {
+                    id: number;
+                    filename: string;
+                    contentType: string;
+                    size: number;
+                }[];
+            }[];
+            lastEventId: number;
+        };
+        PortalViewInput: {
+            ticket: {
+                id: number;
+                ref: string;
+                subject: string;
+                /** @enum {string} */
+                status: "new" | "open" | "waiting_customer" | "on_hold" | "resolved" | "closed";
+                /** @description ISO 8601 date-time */
+                createdAt: string;
+                closed: boolean;
+            };
+            messages: {
+                id: number;
+                ticketId: number;
+                originalTicketId: number;
+                /** @enum {string} */
+                kind: "customer" | "reply" | "note" | "system";
+                author: {
+                    /** @enum {string} */
+                    type: "customer" | "staff" | "system";
+                    id: number | null;
+                    name: string | null;
+                };
+                body: string;
+                /** @description ISO 8601 date-time */
+                createdAt: string;
+                /** @enum {string|null} */
+                deliveryStatus: "scheduled" | "sent" | "cancelled" | null;
+                /** @description ISO 8601 date-time */
+                sendAt: string | null;
+                /** @description ISO 8601 date-time */
+                sentAt: string | null;
+                attachments: {
+                    id: number;
+                    filename: string;
+                    contentType: string;
+                    size: number;
+                }[];
+            }[];
+            lastEventId: number;
+        };
+        CreatedTicket: {
+            id: number;
+            ref: string;
+        };
+        CreatedTicketInput: {
+            id: number;
+            ref: string;
+        };
+        SurveyView: {
+            ticketRef: string;
+            rating: number | null;
+            comment: string | null;
+            /** @description ISO 8601 date-time */
+            expiresAt: string;
+            expired: boolean;
+        };
+        SurveyViewInput: {
+            ticketRef: string;
+            rating: number | null;
+            comment: string | null;
+            /** @description ISO 8601 date-time */
+            expiresAt: string;
+            expired: boolean;
+        };
+        JobFailureView: {
+            id: number;
+            queue: string;
+            jobName: string;
+            jobKey: string;
+            payload: unknown;
+            error: string;
+            attempts: number;
+            /** @description ISO 8601 date-time */
+            failedAt: string;
+            /** @description ISO 8601 date-time */
+            resolvedAt: string | null;
+        };
+        JobFailureViewInput: {
+            id: number;
+            queue: string;
+            jobName: string;
+            jobKey: string;
+            payload: unknown;
+            error: string;
+            attempts: number;
+            /** @description ISO 8601 date-time */
+            failedAt: string;
+            /** @description ISO 8601 date-time */
+            resolvedAt: string | null;
+        };
+        ClockView: {
+            /** @description ISO 8601 date-time */
+            now: string;
+            offsetMs: number;
+            frozen: boolean;
+        };
+        ClockViewInput: {
+            /** @description ISO 8601 date-time */
+            now: string;
+            offsetMs: number;
+            frozen: boolean;
+        };
+        Ok: {
+            /** @enum {boolean} */
+            ok: true;
+        };
+        OkInput: {
+            /** @enum {boolean} */
+            ok: true;
+        };
+        Health: {
+            /** @enum {string} */
+            status: "ok";
+            instance: string;
+        };
+        HealthInput: {
+            /** @enum {string} */
+            status: "ok";
+            instance: string;
+        };
+        ClockChange: {
+            advanceMs?: number;
+            offsetMs?: number;
+            /** Format: date-time */
+            freezeAt?: string | null;
+        };
+        ClockChangeInput: {
+            advanceMs?: number;
+            offsetMs?: number;
+            /** Format: date-time */
+            freezeAt?: string | null;
+        };
+        InboundEmail: {
+            messageId?: string | null;
+            /** Format: email */
+            from: string;
+            fromName?: string | null;
+            to: string;
+            /** @default  */
+            subject: string;
+            inReplyTo?: string | null;
+            /** @default [] */
+            references: string[];
+            /** @default {} */
+            headers: {
+                [key: string]: string;
+            };
+            /** @default  */
+            text: string;
+            /** @default [] */
+            attachments: {
+                filename: string;
+                contentType: string;
+                /** @description base64 */
+                content: string;
+            }[];
+        };
+        InboundEmailInput: {
+            messageId?: string | null;
+            /** Format: email */
+            from: string;
+            fromName?: string | null;
+            to: string;
+            /** @default  */
+            subject: string;
+            inReplyTo?: string | null;
+            /** @default [] */
+            references: string[];
+            /** @default {} */
+            headers: {
+                [key: string]: string;
+            };
+            /** @default  */
+            text: string;
+            /** @default [] */
+            attachments: {
+                filename: string;
+                contentType: string;
+                /** @description base64 */
+                content: string;
+            }[];
+        };
+        InboundAccepted: {
+            id: number;
+            duplicate: boolean;
+        };
+        InboundAcceptedInput: {
+            id: number;
+            duplicate: boolean;
+        };
+    };
     responses: never;
     parameters: never;
     requestBodies: never;
@@ -32,7 +2403,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    HealthController_health: {
+    health: {
         parameters: {
             query?: never;
             header?: never;
@@ -41,12 +2412,3101 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Process is up */
+            /** @description OK */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    login: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: email */
+                    email: string;
+                    password: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResult"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    logout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+        };
+    };
+    me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    setShift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    onShift: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    listTeams: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        name: string;
+                        timezone: string;
+                        weekly: {
+                            start: string;
+                            end: string;
+                        }[][];
+                        holidays: string[];
+                        dayLengthMinutes: number | null;
+                        defaultLanguage: string;
+                    }[];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    listAgents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        email: string;
+                        name: string;
+                        /** @enum {string} */
+                        role: "agent" | "lead" | "admin";
+                        teamIds: number[];
+                        onShift: boolean;
+                        openCount: number;
+                        maxOpenTickets: number;
+                        languages: string[];
+                        /** @description ISO 8601 date-time */
+                        lastAssignedAt: string | null;
+                        disabled: boolean;
+                    }[];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    notifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationList"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    readNotifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    ids?: number[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    queue: {
+        parameters: {
+            query?: {
+                scope?: "mine" | "team" | "unassigned";
+                teamId?: number;
+                status?: "new" | "open" | "waiting_customer" | "on_hold" | "resolved" | "closed";
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketList"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No access (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    searchTickets: {
+        parameters: {
+            query: {
+                q: string;
+                status?: "new" | "open" | "waiting_customer" | "on_hold" | "resolved" | "closed";
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketList"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    getTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketDetail"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No access (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ticketEvents: {
+        parameters: {
+            query?: {
+                after?: number;
+                teamId?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventsPage"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No access (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    events: {
+        parameters: {
+            query?: {
+                after?: number;
+                teamId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventsPage"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No access (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    postMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    body: string;
+                    /** @enum {string} */
+                    kind: "reply" | "note";
+                    lastSeenMessageId: number | null;
+                    /** @default false */
+                    confirm?: boolean;
+                    /** @enum {string} */
+                    setStatus?: "new" | "open" | "waiting_customer" | "on_hold" | "resolved" | "closed";
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageView"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No access (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description TICKET_HAS_NEW_MESSAGES (or another conflict) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewMessagesConflict"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    cancelReply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageView"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No access (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflicts with the current state (domain error code) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    changeStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "new" | "open" | "waiting_customer" | "on_hold" | "resolved" | "closed";
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketSummary"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No access (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflicts with the current state (domain error code) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    changePriority: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    priority: "urgent" | "high" | "normal" | "low";
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketSummary"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No access (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflicts with the current state (domain error code) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    changeTeam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    teamId: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketSummary"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No access (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflicts with the current state (domain error code) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    takeTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketSummary"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No access (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflicts with the current state (domain error code) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    transferTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    agentId: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketSummary"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No access (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflicts with the current state (domain error code) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    unassignTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketSummary"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No access (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflicts with the current state (domain error code) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    mergeTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    intoTicketId: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketSummary"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No access (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflicts with the current state (domain error code) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    downloadAttachment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description File content */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No access (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    dashboard: {
+        parameters: {
+            query?: {
+                teamId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dashboard"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No access (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    report: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                teamId?: number;
+                agentId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Report"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No access (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    createTeam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /** @enum {string} */
+                    defaultLanguage: "uk" | "en" | "pl" | "ru";
+                    calendar: {
+                        timezone: string;
+                        weekly: {
+                            start: string;
+                            end: string;
+                        }[][];
+                        /** @default [] */
+                        holidays?: string[];
+                        dayLengthMinutes?: number;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamView"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No access (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflicts with the current state (domain error code) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    updateTeam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /** @enum {string} */
+                    defaultLanguage: "uk" | "en" | "pl" | "ru";
+                    calendar: {
+                        timezone: string;
+                        weekly: {
+                            start: string;
+                            end: string;
+                        }[][];
+                        /** @default [] */
+                        holidays?: string[];
+                        dayLengthMinutes?: number;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamView"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No access (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflicts with the current state (domain error code) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    adminListAgents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        email: string;
+                        name: string;
+                        /** @enum {string} */
+                        role: "agent" | "lead" | "admin";
+                        teamIds: number[];
+                        onShift: boolean;
+                        openCount: number;
+                        maxOpenTickets: number;
+                        languages: string[];
+                        /** @description ISO 8601 date-time */
+                        lastAssignedAt: string | null;
+                        disabled: boolean;
+                    }[];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No access (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    createAgent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: email */
+                    email: string;
+                    name: string;
+                    /** @enum {string} */
+                    role: "agent" | "lead" | "admin";
+                    password?: string;
+                    /** @default [] */
+                    teamIds?: number[];
+                    maxOpenTickets: number;
+                    languages: ("uk" | "en" | "pl" | "ru")[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentView"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No access (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflicts with the current state (domain error code) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    updateAgent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: email */
+                    email: string;
+                    name: string;
+                    /** @enum {string} */
+                    role: "agent" | "lead" | "admin";
+                    password?: string;
+                    /** @default [] */
+                    teamIds?: number[];
+                    maxOpenTickets: number;
+                    languages: ("uk" | "en" | "pl" | "ru")[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentView"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No access (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflicts with the current state (domain error code) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    disableAgent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No access (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    listRoutingRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        name: string;
+                        position: number;
+                        toAddress: string | null;
+                        subjectKeywords: string[];
+                        language: string | null;
+                        teamId: number;
+                        /** @enum {string|null} */
+                        priority: "urgent" | "high" | "normal" | "low" | null;
+                        enabled: boolean;
+                    }[];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No access (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    createRoutingRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    position: number;
+                    /** Format: email */
+                    toAddress?: string;
+                    /** @default [] */
+                    subjectKeywords?: string[];
+                    /** @enum {string} */
+                    language?: "uk" | "en" | "pl" | "ru";
+                    teamId: number;
+                    /** @enum {string} */
+                    priority?: "urgent" | "high" | "normal" | "low";
+                    /** @default true */
+                    enabled?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoutingRuleView"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No access (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    updateRoutingRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    position: number;
+                    /** Format: email */
+                    toAddress?: string;
+                    /** @default [] */
+                    subjectKeywords?: string[];
+                    /** @enum {string} */
+                    language?: "uk" | "en" | "pl" | "ru";
+                    teamId: number;
+                    /** @enum {string} */
+                    priority?: "urgent" | "high" | "normal" | "low";
+                    /** @default true */
+                    enabled?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoutingRuleView"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No access (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    deleteRoutingRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No access (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    jobFailures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        queue: string;
+                        jobName: string;
+                        jobKey: string;
+                        payload: unknown;
+                        error: string;
+                        attempts: number;
+                        /** @description ISO 8601 date-time */
+                        failedAt: string;
+                        /** @description ISO 8601 date-time */
+                        resolvedAt: string | null;
+                    }[];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No access (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    retryJobFailure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No access (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflicts with the current state (domain error code) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    createTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: email */
+                    email: string;
+                    name?: string;
+                    subject: string;
+                    body: string;
+                    /** @enum {string} */
+                    language?: "uk" | "en" | "pl" | "ru";
+                    /** @description up to 10 MB in total */
+                    files?: string[];
+                };
+                "application/json": {
+                    /** Format: email */
+                    email: string;
+                    name?: string;
+                    subject: string;
+                    body: string;
+                    /** @enum {string} */
+                    language?: "uk" | "en" | "pl" | "ru";
+                    /** @description up to 10 MB in total */
+                    files?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedTicket"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Payload too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    portalTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description token from the e-mail link */
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalView"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Link or survey no longer valid */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    portalReply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description token from the e-mail link */
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    body: string;
+                    /** @description up to 10 MB in total */
+                    files?: string[];
+                };
+                "application/json": {
+                    body: string;
+                    /** @description up to 10 MB in total */
+                    files?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageView"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflicts with the current state (domain error code) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Link or survey no longer valid */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Payload too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    portalAttachment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description token from the e-mail link */
+                token: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Link or survey no longer valid */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    getSurvey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description token from the e-mail link */
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SurveyView"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    answerSurvey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description token from the e-mail link */
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    rating: number;
+                    comment?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SurveyView"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Link or survey no longer valid */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    inboundEmail: {
+        parameters: {
+            query?: never;
+            header: {
+                "x-inbound-secret": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InboundEmailInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboundAccepted"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not signed in (UNAUTHENTICATED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Payload too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    getClock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClockView"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    setClock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClockChangeInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClockView"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, field issues in details.issues) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
             };
         };
     };
