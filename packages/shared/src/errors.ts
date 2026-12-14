@@ -11,6 +11,19 @@ export const ERROR_CODES = [
   'RATE_LIMITED',
   'PAYLOAD_TOO_LARGE',
   'INTERNAL',
+  // domain rules
+  'INVALID_TRANSITION',
+  'AGENT_AT_CAPACITY',
+  'AGENT_NOT_ON_SHIFT',
+  'AGENT_NOT_IN_TEAM',
+  'ALREADY_ASSIGNED',
+  'TICKET_HAS_NEW_MESSAGES',
+  'ALREADY_SENT',
+  'MERGE_NOT_ALLOWED',
+  'TICKET_MERGED',
+  'LINK_EXPIRED',
+  'SURVEY_EXPIRED',
+  'DUPLICATE',
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];
