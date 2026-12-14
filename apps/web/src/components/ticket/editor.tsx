@@ -38,6 +38,7 @@ export function Editor({
   statuses,
   onSend,
   onTyping,
+  onDraft,
   conflict,
   onConfirmConflict,
   onDismissConflict,
@@ -48,6 +49,8 @@ export function Editor({
   statuses: string[];
   onSend: (kind: Kind, body: string, setStatus: string | undefined) => Promise<boolean>;
   onTyping: (typing: boolean) => void;
+  /** Called on every change: whether the draft has text (starts / ends a draft). */
+  onDraft?: (hasText: boolean) => void;
   conflict: Conflict | null;
   onConfirmConflict: (kind: Kind, body: string, setStatus: string | undefined) => Promise<boolean>;
   onDismissConflict: () => void;
@@ -62,6 +65,7 @@ export function Editor({
 
   const typing = (v: string) => {
     setBody(v);
+    onDraft?.(v.trim().length > 0);
     onTyping(v.length > 0);
     if (typingTimer.current) clearTimeout(typingTimer.current);
     typingTimer.current = setTimeout(() => onTyping(false), 4_000);

@@ -1,0 +1,29 @@
+# Isolated stack for Playwright: small seed, its own volumes and ports, fast sweeper.
+# The e2e scenarios move the test clock forward (auto-close after 3 days), so they never run
+# against the main stack.
+#   pnpm e2e:up && pnpm test:e2e && pnpm e2e:down
+x-e2e-env: &e2eenv
+  SEED_SCALE: small
+  PUBLIC_URL: http://localhost:8091
+  TEST_CLOCK: "1"
+  SWEEP_INTERVAL_MS: "2000"
+  MAIL_CHAOS: "0"
+
+services:
+  postgres:
+    ports: !reset []
+  redis:
+    ports: !reset []
+  migrate:
+    environment: *e2eenv
+  api1:
+    environment: { <<: *e2eenv, INSTANCE_ID: api-a }
+  api2:
+    environment: { <<: *e2eenv, INSTANCE_ID: api-b }
+  worker:
+    environment: *e2eenv
+  mailstub:
+    environment: { <<: *e2eenv, MAILSTUB_HTTP_PORT: "8025", HELPDESK_INBOUND_URLS: "http://api1:3000/api/inbound/email,http://api2:3000/api/inbound/email" }
+    ports: !override ["8027:8025"]
+  nginx:
+    ports: !override ["8091:80"]

@@ -79,6 +79,8 @@ export default function TicketPage({ params }: { params: Promise<{ id: string }>
   const [revoked, setRevoked] = useState(false);
   const [mergeInput, setMergeInput] = useState('');
   const typingRef = useRef(false);
+  /** Newest message on screen when the agent started this draft — what they actually read before writing. */
+  const draftBase = useRef<number | null | undefined>(undefined);
 
   const q = useQuery({
     queryKey: qk.ticket(id),
@@ -142,6 +144,7 @@ export default function TicketPage({ params }: { params: Promise<{ id: string }>
         }),
       );
       setConflict(null);
+      draftBase.current = undefined;
       refresh();
       return true;
     } catch (err) {
@@ -245,10 +248,14 @@ export default function TicketPage({ params }: { params: Promise<{ id: string }>
           ticketId={id}
           disabled={editorBlocked}
           statuses={d.allowedStatuses.filter((s) => s !== 'closed')}
-          onSend={(kind, body, setStatus) => post(kind, body, setStatus, false, lastSeen)}
+          onSend={(kind, body, setStatus) => post(kind, body, setStatus, false, draftBase.current === undefined ? lastSeen : draftBase.current)}
           onConfirmConflict={(kind, body, setStatus) => post(kind, body, setStatus, true, conflict?.lastMessageId ?? lastSeen)}
           onDismissConflict={() => setConflict(null)}
           onTyping={setTyping}
+          onDraft={(hasText) => {
+            if (!hasText) draftBase.current = undefined;
+            else if (draftBase.current === undefined) draftBase.current = lastSeen;
+          }}
           conflict={conflict}
           error={sendError}
         />

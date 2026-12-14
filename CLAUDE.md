@@ -35,7 +35,10 @@ pnpm lint
 pnpm test:unit
 pnpm infra:up              # тестові postgres:25433 + redis:26380 (tmpfs)
 pnpm test:integration
-pnpm test:e2e              # Playwright проти docker compose (http://localhost:8090)
+pnpm e2e:up                # окремий стек для e2e: малий сид, http://localhost:8091, пошта :8027
+pnpm test:e2e              # Playwright (4 сценарії, послідовно; рухає тестовий годинник)
+pnpm e2e:down
+pnpm perf                  # час відповіді черги, пошуку, звіту на повному сиді (:8090)
 pnpm openapi               # openapi.json з api + типи клієнта web
 pnpm openapi:check         # те саме + git diff --exit-code (CI)
 cp .env.example .env && docker compose up --build
