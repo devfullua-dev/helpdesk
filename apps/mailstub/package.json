@@ -1,0 +1,19 @@
+{
+  "name": "@helpdesk/mailstub",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/main.js",
+    "test:unit": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@helpdesk/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.7"
+  }
+}

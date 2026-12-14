@@ -1,0 +1,22 @@
+{
+  "name": "@helpdesk/core",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "bootstrap": "node dist/bootstrap.js",
+    "test:unit": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@helpdesk/shared": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.7"
+  }
+}
