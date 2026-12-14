@@ -2,7 +2,7 @@ import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AppError, appNow, freezeClock, getClockOffset, setClockOffset } from '@helpdesk/core';
 import { z } from 'zod';
-import { Public } from '../auth/decorators';
+import { Roles } from '../auth/decorators';
 import { ClockView } from '../http/dto';
 import { ApiErrors, component, ZBody, ZOk } from '../http/openapi';
 import { zp } from '../http/zod.pipe';
@@ -22,9 +22,10 @@ const ClockChange = component(
 /**
  * Test clock (only with TEST_CLOCK=1): every rule compares against app_now() = now() + offset, so
  * "3 days later" is one call. The clock only moves forward; the worker's sweeper catches up.
+ * Reading needs a staff session; moving it is admin-only, since it cannot be undone (SLA breach,
+ * auto-close and link expiry all follow it). Off by default; the e2e stack turns it on.
  */
 @ApiTags('system')
-@Public()
 @Controller('test/clock')
 export class ClockController {
   constructor(private readonly prisma: PrismaService) {}
@@ -43,7 +44,7 @@ export class ClockController {
   @Get()
   @ApiOperation({ operationId: 'getClock', summary: 'Application clock' })
   @ZOk(ClockView)
-  @ApiErrors(404)
+  @ApiErrors(401, 404)
   get() {
     this.enabled();
     return this.view();
@@ -54,7 +55,8 @@ export class ClockController {
   @ApiOperation({ operationId: 'setClock', summary: 'Move the application clock forward (tests and demos)' })
   @ZBody(ClockChange)
   @ZOk(ClockView)
-  @ApiErrors(404)
+  @ApiErrors(401, 403, 404)
+  @Roles('admin')
   async set(@Body(zp(ClockChange)) body: z.infer<typeof ClockChange>) {
     this.enabled();
     const db = this.prisma.client;

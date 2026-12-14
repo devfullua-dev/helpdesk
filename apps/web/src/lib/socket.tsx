@@ -35,7 +35,9 @@ export function SocketProvider({ auth, children }: { auth?: Record<string, strin
   useEffect(() => {
     const s = io({ path: socketPath(), transports: ['websocket'], auth: JSON.parse(authKey) as Record<string, string>, reconnectionDelayMax: 5_000 });
     let seenConnect = false;
-    s.on('connect', () => {
+    // 'ready', not 'connect': the server checks the session after the transport is up, and
+    // anything emitted before that (ticket.join) would be refused as anonymous.
+    s.on('ready', () => {
       setState({ socket: s, connected: true });
       if (seenConnect) void qc.invalidateQueries();
       seenConnect = true;

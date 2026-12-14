@@ -27,6 +27,9 @@ interface SocketData {
   portalTicketId?: number;
   tickets: Set<number>;
   typing: Map<number, boolean>;
+  /** Settles when the handshake is authenticated (or rejected). Socket.IO delivers messages
+   *  without waiting for the async connection hook, so every handler awaits this first. */
+  ready: Promise<void>;
 }
 
 const TicketMsg = z.object({ ticketId: z.number().int().positive() });
@@ -71,6 +74,11 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
     const data = this.data(socket);
     data.tickets = new Set();
     data.typing = new Map();
+    data.ready = this.authenticate(socket, data);
+    await data.ready;
+  }
+
+  private async authenticate(socket: Socket, data: SocketData): Promise<void> {
     try {
       const portalToken = typeof socket.handshake.auth?.portalToken === 'string' ? socket.handshake.auth.portalToken : undefined;
       if (portalToken) {
@@ -109,8 +117,9 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
     return user;
   }
 
-  private async run<T>(fn: () => Promise<T>): Promise<Ack<T>> {
+  private async run<T>(socket: Socket, fn: () => Promise<T>): Promise<Ack<T>> {
     try {
+      await this.data(socket).ready;
       return { ok: true, data: await fn() };
     } catch (err) {
       const e = mapError(err);
@@ -129,7 +138,7 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
 
   @SubscribeMessage('ticket.join')
   join(@ConnectedSocket() socket: Socket, @MessageBody() body: unknown) {
-    return this.run(async () => {
+    return this.run(socket, async () => {
       const user = this.staff(socket);
       const { ticketId } = TicketMsg.parse(body);
       await this.access.ticket(user, ticketId); // same check as the REST endpoint
@@ -143,7 +152,7 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
 
   @SubscribeMessage('ticket.leave')
   leave(@ConnectedSocket() socket: Socket, @MessageBody() body: unknown) {
-    return this.run(async () => {
+    return this.run(socket, async () => {
       const { ticketId } = TicketMsg.parse(body);
       await socket.leave(rooms.ticket(ticketId));
       this.data(socket).tickets.delete(ticketId);
@@ -156,7 +165,7 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
   /** Heartbeat every few seconds while the ticket is open; carries the "typing a reply" flag. */
   @SubscribeMessage('presence.beat')
   beat(@ConnectedSocket() socket: Socket, @MessageBody() body: unknown) {
-    return this.run(async () => {
+    return this.run(socket, async () => {
       const user = this.staff(socket);
       const { ticketId, typing } = BeatMsg.parse(body);
       const data = this.data(socket);
@@ -173,7 +182,7 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
   /** Catch-up after reconnect: events after the last id the client has, with the same access rules. */
   @SubscribeMessage('sync')
   sync(@ConnectedSocket() socket: Socket, @MessageBody() body: unknown) {
-    return this.run(async () => {
+    return this.run(socket, async () => {
       const msg = SyncMsg.parse(body);
       const data = this.data(socket);
       if (data.portalTicketId) {

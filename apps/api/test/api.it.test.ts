@@ -326,6 +326,27 @@ describe('live updates through both api copies', () => {
     expect(seenByA.at(-1)!.viewers[0]!.userId).toBe(w.agentA);
   });
 
+  it('test clock: anonymous callers are refused, only an admin may move it', async () => {
+    const move = { body: { advanceMs: 0 } }; // a no-op move, so other tests keep their clock
+    expect((await call(A, 'GET', '/test/clock')).status).toBe(401);
+    expect((await call(A, 'POST', '/test/clock', move)).status).toBe(401);
+    expect((await call(A, 'GET', '/test/clock', { token: w.tokens.agentA })).status).toBe(200);
+    expect((await call(A, 'POST', '/test/clock', { ...move, token: w.tokens.agentA })).status).toBe(403);
+    expect((await call(B, 'POST', '/test/clock', { ...move, token: w.tokens.leadA })).status).toBe(403);
+    expect((await call(A, 'POST', '/test/clock', { ...move, token: w.tokens.admin })).status).toBe(200);
+  });
+
+  it('ticket.join sent right on connect, before the server has checked the session, still succeeds', async () => {
+    const t = await customerTicket(A);
+    const { io } = await import('socket.io-client');
+    const s = track(io(A.url, { path: '/socket.io', auth: { token: w.tokens.agentA }, transports: ['websocket'], reconnection: false, forceNew: true }));
+    const ack = await new Promise<{ ok: boolean; data?: { viewers: { userId: number }[] }; error?: { code: string } }>((resolve) => {
+      s.once('connect', () => void emitAck(s, 'ticket.join', { ticketId: t.id }).then(resolve));
+    });
+    expect(ack).toMatchObject({ ok: true });
+    expect(ack.data!.viewers.map((v) => v.userId)).toEqual([w.agentA]);
+  });
+
   it('a viewer that vanished without disconnecting falls out after the TTL', async () => {
     const t = await customerTicket(A);
     const a = track(await connect(A, { token: w.tokens.agentA }));

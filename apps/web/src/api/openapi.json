@@ -4590,6 +4590,16 @@
               }
             }
           },
+          "401": {
+            "description": "Not signed in (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not found (NOT_FOUND)",
             "content": {
@@ -4642,6 +4652,26 @@
           },
           "400": {
             "description": "Invalid input (VALIDATION_FAILED, field issues in details.issues)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access (FORBIDDEN)",
             "content": {
               "application/json": {
                 "schema": {

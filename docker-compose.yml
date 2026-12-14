@@ -1,10 +1,10 @@
 name: helpdesk
 
+# One image for migrate, api, worker and mailstub. Only `migrate` builds it: several services
+# building the same tag in parallel make the first `up --build` fail on the image export.
 x-server: &server
-  build:
-    context: .
-    target: server
   image: helpdesk-server:local
+  pull_policy: never
   env_file: .env
   restart: unless-stopped
   depends_on:
@@ -78,10 +78,8 @@ services:
     command: ["node", "apps/worker/dist/main.js"]
 
   mailstub:
-    build:
-      context: .
-      target: server
     image: helpdesk-server:local
+    pull_policy: never
     env_file: .env
     restart: unless-stopped
     command: ["node", "apps/mailstub/dist/main.js"]
