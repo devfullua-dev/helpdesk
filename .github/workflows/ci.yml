@@ -51,7 +51,19 @@ jobs:
       - run: npm install -g pnpm@12.26.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:server
-      - run: pnpm test:integration
+      - name: pnpm test:integration
+        shell: bash
+        run: |
+          set -o pipefail
+          pnpm test:integration 2>&1 | tee integration.log
+      # raw job logs need admin rights on the repo; an annotation is readable by anyone who sees the commit
+      - name: Failure details (annotation)
+        if: failure()
+        shell: bash
+        run: bash scripts/ci-failure-annotation.sh integration.log 'integration tests failed'
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: integration-log, path: integration.log }
 
   e2e:
     name: e2e (docker compose + Playwright)
@@ -67,7 +79,15 @@ jobs:
       - name: Isolated e2e stack (small seed, nginx :8091, mail stub :8027)
         run: pnpm e2e:up
       - run: pnpm --filter @helpdesk/web exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
+      - name: pnpm test:e2e
+        shell: bash
+        run: |
+          set -o pipefail
+          pnpm test:e2e 2>&1 | tee e2e.log
+      - name: Failure details (annotation)
+        if: failure()
+        shell: bash
+        run: bash scripts/ci-failure-annotation.sh e2e.log 'e2e failed'
       - if: failure()
         run: docker compose -p helpdesk-e2e -f docker-compose.yml -f docker-compose.e2e.yml logs --tail=300
       - if: failure()
