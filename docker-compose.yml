@@ -87,8 +87,8 @@ services:
     command: ["node", "apps/mailstub/dist/main.js"]
     environment:
       MAILSTUB_HTTP_PORT: "8025"
-      # inbound mail is posted to the helpdesk through nginx (balanced across both api copies)
-      HELPDESK_INBOUND_URL: http://nginx/api/inbound/email
+      # inbound mail goes straight to the api copies: one of them normally, both at once in chaos mode
+      HELPDESK_INBOUND_URLS: http://api1:3000/api/inbound/email,http://api2:3000/api/inbound/email
     ports: ["8026:8025"]
 
   web:
