@@ -23,3 +23,4 @@ export * from './jobs';
 export * from './realtime';
 export * from './clock';
 export * from './attachments';
+export * from './mail/sender';

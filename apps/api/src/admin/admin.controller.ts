@@ -216,6 +216,11 @@ export class AdminController {
     if (!f) throw new AppError('NOT_FOUND', 404, 'Запис не знайдено');
     if (!(Object.values(QUEUES) as string[]).includes(f.queue)) throw new AppError('CONFLICT', 409, 'Невідома черга');
     const spec: JobSpec = { queue: f.queue as QueueName, name: f.jobName, jobId: `${f.jobKey}-retry-${Date.now()}`, data: f.payload as Record<string, number> };
+    if (f.queue === 'outbound') {
+      // the outbox row is the retry state: give the mail a fresh set of attempts
+      const outboundId = Number((f.payload as { outboundId?: number }).outboundId);
+      await this.db.$executeRaw`UPDATE outbound_emails SET status = 'pending', attempts = 0, next_attempt_at = app_now(), locked_until = NULL WHERE id = ${outboundId} AND status = 'failed'`;
+    }
     await this.queues.add([spec]);
     await this.db.jobFailure.update({ where: { id }, data: { resolvedAt: new Date() } });
     return { ok: true as const };

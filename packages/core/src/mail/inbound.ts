@@ -202,9 +202,26 @@ async function attach(ctx: Ctx, inboundId: number, messageId: number): Promise<v
   await ctx.tx.attachment.updateMany({ where: { inboundEmailId: inboundId }, data: { messageId } });
 }
 
-/** Inbound mail stored but not processed yet (after a crash or a lost queue). */
+export const INBOUND_MAX_ATTEMPTS = 10;
+
+/** Inbound mail stored but not processed yet (after a crash or a lost queue); poison mails are skipped. */
 export async function unprocessedInbound(prisma: PrismaClient | Prisma.TransactionClient, limit = 500): Promise<number[]> {
   const rows = await prisma.$queryRaw<{ id: number }[]>`
-    SELECT id FROM inbound_emails WHERE processed_at IS NULL ORDER BY id LIMIT ${limit}`;
+    SELECT id FROM inbound_emails WHERE processed_at IS NULL AND attempts < ${INBOUND_MAX_ATTEMPTS} ORDER BY id LIMIT ${limit}`;
   return rows.map((r) => r.id);
+}
+
+/**
+ * A processing attempt failed (its transaction rolled back). Counted outside that transaction; after
+ * INBOUND_MAX_ATTEMPTS the sweeper stops retrying and the mail is listed for the administrator.
+ */
+export async function markInboundFailed(prisma: PrismaClient, inboundId: number, error: string): Promise<void> {
+  const rows = await prisma.$queryRaw<{ attempts: number }[]>`
+    UPDATE inbound_emails SET attempts = attempts + 1, last_error = ${error.slice(0, 2000)}
+    WHERE id = ${inboundId} AND processed_at IS NULL RETURNING attempts`;
+  if (rows[0]?.attempts === INBOUND_MAX_ATTEMPTS) {
+    await prisma.jobFailure.create({
+      data: { queue: 'inbound', jobName: 'process', jobKey: `inbound-${inboundId}`, payload: { inboundId }, error: error.slice(0, 2000), attempts: INBOUND_MAX_ATTEMPTS },
+    });
+  }
 }

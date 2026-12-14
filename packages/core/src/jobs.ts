@@ -39,13 +39,15 @@ export const jobs = {
   assign: (teamId: number, nowMs = Date.now()): JobSpec => ({ queue: 'assign', name: 'assign', jobId: `assign-${teamId}-${Math.floor(nowMs / 250)}`, data: { teamId } }),
 };
 
-/** Retries with exponential backoff; exhausted jobs are recorded in job_failures by the worker. */
-export const JOB_OPTIONS = {
-  attempts: 8,
-  backoff: { type: 'exponential' as const, delay: 1_000 },
-  removeOnComplete: { count: 1_000 },
-  removeOnFail: { count: 5_000 },
-};
+/** Retries with exponential backoff; exhausted jobs are recorded in job_failures by the worker. Tunable for tests. */
+export function jobOptions() {
+  return {
+    attempts: Number(process.env.JOB_ATTEMPTS ?? 8),
+    backoff: { type: 'exponential' as const, delay: Number(process.env.JOB_BACKOFF_MS ?? 1_000) },
+    removeOnComplete: { count: 1_000 },
+    removeOnFail: { count: 5_000 },
+  };
+}
 
 /** Jobs implied by the effects of a committed transaction. */
 export function jobsFromEffects(effects: Effects): JobSpec[] {
