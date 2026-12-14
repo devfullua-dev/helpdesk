@@ -5,18 +5,27 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "prisma generate && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prisma:generate": "prisma generate",
+    "migrate": "prisma migrate deploy",
+    "seed": "node dist/seed/seed.js",
     "bootstrap": "node dist/bootstrap.js",
-    "test:unit": "vitest run --passWithNoTests"
+    "test:unit": "vitest run --project unit --passWithNoTests",
+    "test:integration": "vitest run --project integration"
   },
   "dependencies": {
     "@helpdesk/shared": "workspace:*",
+    "@prisma/client": "^6.19.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
     "typescript": "~5.9.3",
-    "vitest": "^3.2.7"
+    "vitest": "^3.2.7",
+    "prisma": "^6.19.3"
+  },
+  "prisma": {
+    "schema": "prisma/schema.prisma"
   }
 }

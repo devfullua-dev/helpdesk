@@ -1,0 +1,459 @@
+// Postgres is the source of truth. Constraints Prisma cannot express (CHECKs, partial indexes,
+// triggers, full-text search, app_now()) live in hand-written SQL migrations next to the generated one.
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TicketStatus {
+  new
+  open
+  waiting_customer
+  on_hold
+  resolved
+  closed
+
+  @@map("ticket_status")
+}
+
+enum Priority {
+  urgent
+  high
+  normal
+  low
+
+  @@map("priority")
+}
+
+enum StaffRole {
+  agent
+  lead
+  admin
+
+  @@map("staff_role")
+}
+
+enum MessageKind {
+  customer
+  reply
+  note
+  system
+
+  @@map("message_kind")
+}
+
+/// Delivery of an agent reply: scheduled (undo window) → sending/sent, or cancelled.
+enum DeliveryStatus {
+  scheduled
+  sent
+  cancelled
+
+  @@map("delivery_status")
+}
+
+enum OutboundStatus {
+  pending
+  sending
+  sent
+  failed
+
+  @@map("outbound_status")
+}
+
+enum Channel {
+  email
+  web
+
+  @@map("channel")
+}
+
+model AppSetting {
+  key   String @id
+  value Json
+
+  @@map("app_settings")
+}
+
+model Team {
+  id               Int      @id @default(autoincrement())
+  name             String   @unique
+  timezone         String
+  /// 7 arrays (Mon..Sun) of {start,end} wall-clock ranges
+  weekly           Json
+  /// local dates YYYY-MM-DD
+  holidays         String[] @default([])
+  dayLengthMinutes Int?     @map("day_length_minutes")
+  defaultLanguage  String   @default("uk") @map("default_language")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  members      TeamMember[]
+  tickets      Ticket[]
+  routingRules RoutingRule[]
+
+  @@map("teams")
+}
+
+model User {
+  id             Int       @id @default(autoincrement())
+  email          String    @unique
+  name           String
+  role           StaffRole
+  passwordHash   String    @map("password_hash")
+  maxOpenTickets Int       @default(20) @map("max_open_tickets")
+  languages      String[]  @default(["uk"])
+  onShift        Boolean   @default(false) @map("on_shift")
+  shiftChangedAt DateTime? @map("shift_changed_at") @db.Timestamptz(3)
+  /// maintained by the tickets trigger; CHECK 0 <= open_count <= max_open_tickets
+  openCount      Int       @default(0) @map("open_count")
+  lastAssignedAt DateTime? @map("last_assigned_at") @db.Timestamptz(3)
+  disabledAt     DateTime? @map("disabled_at") @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  teams         TeamMember[]
+  assigned      Ticket[]       @relation("assignee")
+  sessions      Session[]
+  notifications Notification[]
+
+  @@map("users")
+}
+
+model TeamMember {
+  teamId Int  @map("team_id")
+  userId Int  @map("user_id")
+  team   Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([teamId, userId])
+  @@index([userId])
+  @@map("team_members")
+}
+
+model Session {
+  id        Int      @id @default(autoincrement())
+  tokenHash String   @unique @map("token_hash")
+  userId    Int      @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Customer {
+  id        Int      @id @default(autoincrement())
+  /// lower-case
+  email     String   @unique
+  name      String?
+  language  String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tickets Ticket[]
+
+  @@map("customers")
+}
+
+model Ticket {
+  id         Int          @id @default(autoincrement())
+  customerId Int          @map("customer_id")
+  teamId     Int          @map("team_id")
+  assigneeId Int?         @map("assignee_id")
+  status     TicketStatus @default(new)
+  priority   Priority     @default(normal)
+  language   String
+  subject    String
+  channel    Channel
+  /// support address the first mail came to (routing)
+  toAddress  String?      @map("to_address")
+
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @default(now()) @map("updated_at") @db.Timestamptz(3)
+  assignedAt DateTime? @map("assigned_at") @db.Timestamptz(3)
+  /// when the ticket entered the team queue (fairness of queue order)
+  queuedAt   DateTime? @map("queued_at") @db.Timestamptz(3)
+
+  firstResponseAt       DateTime? @map("first_response_at") @db.Timestamptz(3)
+  lastCustomerMessageAt DateTime? @map("last_customer_message_at") @db.Timestamptz(3)
+  lastAgentReplyAt      DateTime? @map("last_agent_reply_at") @db.Timestamptz(3)
+  /// id of the newest message visible to the customer (concurrent-reply check)
+  lastPublicMessageId   Int?      @map("last_public_message_id")
+  resolvedAt            DateTime? @map("resolved_at") @db.Timestamptz(3)
+  closedAt              DateTime? @map("closed_at") @db.Timestamptz(3)
+  /// resolved → closed after 3 days without a customer reply
+  autocloseAt           DateTime? @map("autoclose_at") @db.Timestamptz(3)
+
+  mergedIntoId   Int?    @map("merged_into_id")
+  mergedInto     Ticket? @relation("merge", fields: [mergedIntoId], references: [id])
+  mergedChildren Ticket[] @relation("merge")
+  /// a customer reply to a closed ticket opens a new one linked here
+  parentTicketId Int?    @map("parent_ticket_id")
+  parentTicket   Ticket? @relation("parent", fields: [parentTicketId], references: [id])
+  childTickets   Ticket[] @relation("parent")
+
+  // SLA clocks (recomputed from created_at, priority, team calendar and pauses)
+  frDueAt         DateTime? @map("fr_due_at") @db.Timestamptz(3)
+  frWarnAt        DateTime? @map("fr_warn_at") @db.Timestamptz(3)
+  frWarnedAt      DateTime? @map("fr_warned_at") @db.Timestamptz(3)
+  frBreachedAt    DateTime? @map("fr_breached_at") @db.Timestamptz(3)
+  resDueAt        DateTime? @map("res_due_at") @db.Timestamptz(3)
+  resWarnAt       DateTime? @map("res_warn_at") @db.Timestamptz(3)
+  resWarnedAt     DateTime? @map("res_warned_at") @db.Timestamptz(3)
+  resBreachedAt   DateTime? @map("res_breached_at") @db.Timestamptz(3)
+  /// open pause start (waiting_customer); frozen remaining budget is derived from pauses
+  slaPausedAt     DateTime? @map("sla_paused_at") @db.Timestamptz(3)
+  /// queue sort key: the nearest pending deadline
+  slaNextDueAt    DateTime? @map("sla_next_due_at") @db.Timestamptz(3)
+  /// sweeper key: the nearest pending warn/breach instant
+  slaNextEventAt  DateTime? @map("sla_next_event_at") @db.Timestamptz(3)
+  /// report: whether each clock was met (set when the clock stops or breaches)
+  frMet           Boolean?  @map("fr_met")
+  resMet          Boolean?  @map("res_met")
+  /// optimistic counter bumped on every change (socket clients drop stale updates)
+  version         Int       @default(1)
+
+  customer  Customer  @relation(fields: [customerId], references: [id])
+  team      Team      @relation(fields: [teamId], references: [id])
+  assignee  User?     @relation("assignee", fields: [assigneeId], references: [id])
+  messages  Message[] @relation("ticketMessages")
+  origin    Message[] @relation("originalTicket")
+  events    TicketEvent[]
+  pauses    SlaPause[]
+  survey    Survey?
+  tokens    AccessToken[]
+  outbound  OutboundEmail[]
+
+  @@index([customerId, createdAt(sort: Desc)])
+  @@index([teamId, createdAt])
+  @@index([mergedIntoId])
+  @@map("tickets")
+}
+
+model SlaPause {
+  id        Int       @id @default(autoincrement())
+  ticketId  Int       @map("ticket_id")
+  startedAt DateTime  @map("started_at") @db.Timestamptz(3)
+  endedAt   DateTime? @map("ended_at") @db.Timestamptz(3)
+  ticket    Ticket    @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId])
+  @@map("sla_pauses")
+}
+
+model Message {
+  id               Int             @id @default(autoincrement())
+  ticketId         Int             @map("ticket_id")
+  /// ticket the message was written in (kept after a merge)
+  originalTicketId Int             @map("original_ticket_id")
+  kind             MessageKind
+  authorUserId     Int?            @map("author_user_id")
+  authorCustomerId Int?            @map("author_customer_id")
+  body             String
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// replies only: undo window and delivery
+  deliveryStatus   DeliveryStatus? @map("delivery_status")
+  sendAt           DateTime?       @map("send_at") @db.Timestamptz(3)
+  sentAt           DateTime?       @map("sent_at") @db.Timestamptz(3)
+  /// status to apply when the reply is actually sent ("send and wait for the customer")
+  setStatus        TicketStatus?   @map("set_status")
+  /// inbound mail this message came from — UNIQUE: one mail, one message
+  inboundEmailId   Int?            @unique @map("inbound_email_id")
+
+  ticket         Ticket        @relation("ticketMessages", fields: [ticketId], references: [id])
+  originalTicket Ticket        @relation("originalTicket", fields: [originalTicketId], references: [id])
+  inboundEmail   InboundEmail? @relation(fields: [inboundEmailId], references: [id])
+  attachments    Attachment[]
+
+  @@index([ticketId, id])
+  @@map("messages")
+}
+
+model AttachmentBlob {
+  sha256 String @id
+  data   Bytes
+  size   Int
+
+  attachments Attachment[]
+
+  @@map("attachment_blobs")
+}
+
+model Attachment {
+  id             Int            @id @default(autoincrement())
+  messageId      Int?           @map("message_id")
+  inboundEmailId Int?           @map("inbound_email_id")
+  filename       String
+  contentType    String         @map("content_type")
+  size           Int
+  sha256         String
+  blob           AttachmentBlob @relation(fields: [sha256], references: [sha256])
+  message        Message?       @relation(fields: [messageId], references: [id])
+  inboundEmail   InboundEmail?  @relation(fields: [inboundEmailId], references: [id])
+
+  @@index([messageId])
+  @@index([inboundEmailId])
+  @@map("attachments")
+}
+
+model InboundEmail {
+  id          Int       @id @default(autoincrement())
+  /// Message-ID, or a content hash when the header is missing — UNIQUE: double delivery is a no-op
+  dedupeKey   String    @unique @map("dedupe_key")
+  messageId   String?   @map("message_id")
+  fromAddress String    @map("from_address")
+  fromName    String?   @map("from_name")
+  toAddress   String    @map("to_address")
+  subject     String
+  inReplyTo   String?   @map("in_reply_to")
+  references  String[]  @default([])
+  headers     Json
+  textBody    String    @map("text_body")
+  receivedAt  DateTime  @default(now()) @map("received_at") @db.Timestamptz(3)
+  processedAt DateTime? @map("processed_at") @db.Timestamptz(3)
+  /// new_ticket | reply | reopened | followup_ticket | auto_reply | bounce
+  outcome     String?
+  ticketId    Int?      @map("ticket_id")
+  attempts    Int       @default(0)
+  lastError   String?   @map("last_error")
+
+  message     Message?
+  attachments Attachment[]
+
+  @@map("inbound_emails")
+}
+
+/// Message-IDs known to belong to a ticket (inbound ones; outgoing ones encode the ticket id).
+model EmailThread {
+  messageId String   @id @map("message_id")
+  ticketId  Int      @map("ticket_id")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([ticketId])
+  @@map("email_threads")
+}
+
+/// Outbox of e-mails. smtp_message_id is fixed at insert: retries resend the same mail.
+model OutboundEmail {
+  id            Int            @id @default(autoincrement())
+  ticketId      Int?           @map("ticket_id")
+  messageId     Int?           @unique @map("message_id")
+  /// ack | reply | survey | escalation | warning
+  kind          String
+  toAddress     String         @map("to_address")
+  subject       String
+  textBody      String         @map("text_body")
+  inReplyTo     String?        @map("in_reply_to")
+  references    String[]       @default([])
+  smtpMessageId String         @unique @map("smtp_message_id")
+  status        OutboundStatus @default(pending)
+  attempts      Int            @default(0)
+  nextAttemptAt DateTime       @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  lockedUntil   DateTime?      @map("locked_until") @db.Timestamptz(3)
+  sentAt        DateTime?      @map("sent_at") @db.Timestamptz(3)
+  lastError     String?        @map("last_error")
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  ticket Ticket? @relation(fields: [ticketId], references: [id])
+
+  @@map("outbound_emails")
+}
+
+/// Ticket history and the realtime event log in one: every change writes a row in the same transaction.
+model TicketEvent {
+  id          Int      @id @default(autoincrement())
+  ticketId    Int      @map("ticket_id")
+  teamId      Int      @map("team_id")
+  type        String
+  actorUserId Int?     @map("actor_user_id")
+  /// agent | lead | admin | customer | system
+  actorKind   String   @map("actor_kind")
+  /// false → staff only (notes, internal changes)
+  public      Boolean  @default(false)
+  data        Json     @default("{}")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  ticket Ticket @relation(fields: [ticketId], references: [id])
+
+  @@index([ticketId, id])
+  @@index([teamId, id])
+  @@map("ticket_events")
+}
+
+model Notification {
+  id        Int       @id @default(autoincrement())
+  userId    Int       @map("user_id")
+  ticketId  Int?      @map("ticket_id")
+  type      String
+  data      Json      @default("{}")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  readAt    DateTime? @map("read_at") @db.Timestamptz(3)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, id])
+  @@map("notifications")
+}
+
+/// Magic links from e-mails: bound to one ticket, hashed, expire, revoked on merge.
+model AccessToken {
+  id        Int       @id @default(autoincrement())
+  tokenHash String    @unique @map("token_hash")
+  ticketId  Int       @map("ticket_id")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  ticket    Ticket    @relation(fields: [ticketId], references: [id])
+
+  @@index([ticketId])
+  @@map("access_tokens")
+}
+
+model Survey {
+  id         Int       @id @default(autoincrement())
+  ticketId   Int       @unique @map("ticket_id")
+  tokenHash  String    @unique @map("token_hash")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(3)
+  rating     Int?
+  comment    String?
+  answeredAt DateTime? @map("answered_at") @db.Timestamptz(3)
+  ticket     Ticket    @relation(fields: [ticketId], references: [id])
+
+  @@map("surveys")
+}
+
+model RoutingRule {
+  id              Int       @id @default(autoincrement())
+  name            String
+  position        Int
+  toAddress       String?   @map("to_address")
+  subjectKeywords String[]  @default([]) @map("subject_keywords")
+  language        String?
+  teamId          Int       @map("team_id")
+  priority        Priority?
+  enabled         Boolean   @default(true)
+  team            Team      @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@index([position])
+  @@map("routing_rules")
+}
+
+/// Background jobs that exhausted their retries — kept in Postgres so FLUSHALL does not hide them.
+model JobFailure {
+  id         Int       @id @default(autoincrement())
+  queue      String
+  jobName    String    @map("job_name")
+  jobKey     String    @map("job_key")
+  payload    Json
+  error      String
+  attempts   Int
+  failedAt   DateTime  @default(now()) @map("failed_at") @db.Timestamptz(3)
+  resolvedAt DateTime? @map("resolved_at") @db.Timestamptz(3)
+
+  @@index([resolvedAt, failedAt])
+  @@map("job_failures")
+}
