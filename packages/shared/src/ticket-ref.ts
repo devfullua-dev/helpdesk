@@ -13,6 +13,14 @@ export function subjectWithRef(subject: string, number: number): string {
   return subject.includes(tag) ? subject : `${subject} ${tag}`.trim();
 }
 
+/**
+ * Subject without any `[#HD-…]` token. A new ticket must not carry another ticket's number: a reply
+ * without threading headers would otherwise be matched to that (closed) ticket again.
+ */
+export function stripTicketRefs(subject: string): string {
+  return subject.replace(/\s*\[#HD-\d{1,12}\]/gi, '').replace(/\s{2,}/g, ' ').trim();
+}
+
 /** Ticket number from a subject like `Re: Re: Order lost [#HD-000123]`; `null` if none. */
 export function parseTicketRef(subject: string): number | null {
   const m = /\[#HD-(\d{1,12})\]/i.exec(subject);

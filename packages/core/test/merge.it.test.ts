@@ -1,7 +1,9 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { mergeTickets } from '../src/merge';
 import { resolveAccessToken, createAccessToken } from '../src/access';
-import { clients, expectCountersConsistent, drain, makeAgent, makeTeam, newTicket, rejects, resetDb, routeAllTo, run } from './helpers';
+import { addAgentMessage, releaseReply } from '../src/replies';
+import { rules } from '../src/rules';
+import { advanceClock, clients, expectCountersConsistent, drain, makeAgent, makeTeam, newTicket, rejects, resetDb, routeAllTo, run } from './helpers';
 
 const prismas = clients(3, 8);
 const db = prismas[0]!;
@@ -37,6 +39,31 @@ describe('invariant 7: merge', () => {
       expect(await db.message.count({ where: { ticketId: merged[0]!.id } })).toBe(0);
     }
     await expectCountersConsistent(db);
+  });
+
+  it('merge and the release of a reply in the undo window at the same time: no deadlock, the reply goes out once', async () => {
+    const team = await makeTeam(db, 'MergeRelease');
+    await routeAllTo(db, team.id);
+    const lead = await makeAgent(db, 'lead@x', [team.id], { role: 'lead' });
+    const agent = await makeAgent(db, 'a@x', [team.id]);
+    for (let round = 0; round < 10; round++) {
+      const A = (await newTicket(db, `mr${round}@example.com`, 'перше')).ticket;
+      const B = (await newTicket(db, `mr${round}@example.com`, 'друге')).ticket;
+      await drain(db, team.id);
+      const reply = await run(db, (ctx) =>
+        addAgentMessage(ctx, { ticketId: A.id, kind: 'reply', body: 'Відповідь', lastSeenMessageId: null, confirm: true }, { kind: 'agent', userId: agent.id }),
+      );
+      await advanceClock(db, rules.undoSendMs());
+      const [merge, release] = await Promise.all([
+        run(prismas[1]!, (ctx) => mergeTickets(ctx, A.id, B.id, { kind: 'lead', userId: lead.id })),
+        run(prismas[2]!, (ctx) => releaseReply(ctx, reply.id)),
+      ]);
+      expect(merge.target.id).toBe(B.id);
+      expect(release.released).toBe(true); // whichever ran first, the reply is released exactly once
+      const m = await db.message.findUniqueOrThrow({ where: { id: reply.id } });
+      expect(m).toMatchObject({ ticketId: B.id, deliveryStatus: 'sent' });
+      expect(await db.outboundEmail.count({ where: { messageId: reply.id } })).toBe(1);
+    }
   });
 
   it('only one customer; a merged ticket cannot be merged again; its link stops working', async () => {

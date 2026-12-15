@@ -5,6 +5,7 @@ import { sha256 } from '../crypto';
 import { Ctx } from '../db';
 import { AppError } from '../errors';
 import { recordEvent, SYSTEM } from '../events';
+import { recordJobFailure } from '../jobs';
 import { addCustomerMessage, createTicket } from '../tickets/service';
 import { lockTicket } from '../tickets/core';
 import { ticketIdFromMessageId } from './outbound';
@@ -220,8 +221,6 @@ export async function markInboundFailed(prisma: PrismaClient, inboundId: number,
     UPDATE inbound_emails SET attempts = attempts + 1, last_error = ${error.slice(0, 2000)}
     WHERE id = ${inboundId} AND processed_at IS NULL RETURNING attempts`;
   if (rows[0]?.attempts === INBOUND_MAX_ATTEMPTS) {
-    await prisma.jobFailure.create({
-      data: { queue: 'inbound', jobName: 'process', jobKey: `inbound-${inboundId}`, payload: { inboundId }, error: error.slice(0, 2000), attempts: INBOUND_MAX_ATTEMPTS },
-    });
+    await recordJobFailure(prisma, { queue: 'inbound', jobName: 'process', jobKey: `inbound-${inboundId}`, payload: { inboundId }, error, attempts: INBOUND_MAX_ATTEMPTS });
   }
 }

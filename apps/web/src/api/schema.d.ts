@@ -442,7 +442,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Report for tickets created in [from, to] (UTC dates): first response and resolution (median, p90, minutes), SLA share, ratings */
+        /** Report for tickets created in [from, to] (calendar dates in each team's time zone): first response and resolution (median, p90, minutes), SLA share, ratings */
         get: operations["report"];
         put?: never;
         post?: never;

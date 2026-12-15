@@ -391,3 +391,21 @@ describe('live updates through both api copies', () => {
     expect(tail.body.items.map((e) => e.type)).toEqual(['priority_changed']);
   });
 });
+
+describe('report', () => {
+  it('the period is in calendar days of each team’s own time zone', async () => {
+    const w = await world();
+    await db.team.update({ where: { id: w.teamB }, data: { timezone: 'Europe/Warsaw' } });
+    const kyiv = await customerTicket(A, 'kyiv@customer.test');
+    const warsaw = await customerTicket(A, 'warsaw@customer.test');
+    // 10 Jan 00:30 in Kyiv (still 9 Jan in UTC) → inside; 11 Jan 00:30 in Warsaw (10 Jan in UTC) → outside
+    await db.$executeRaw`UPDATE tickets SET created_at = '2027-01-09T22:30:00Z' WHERE id = ${kyiv.id}`;
+    await db.$executeRaw`UPDATE tickets SET created_at = '2027-01-10T23:30:00Z', team_id = ${w.teamB} WHERE id = ${warsaw.id}`;
+    const res = await call<{ total: { tickets: number }; byTeam: { teamId: number; tickets: number }[] }>(A, 'GET', '/reports?from=2027-01-10&to=2027-01-10', {
+      token: w.tokens.admin,
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.total.tickets).toBe(1);
+    expect(res.body.byTeam).toEqual([expect.objectContaining({ teamId: w.teamA, tickets: 1 })]);
+  });
+});

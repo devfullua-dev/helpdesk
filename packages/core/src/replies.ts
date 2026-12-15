@@ -110,13 +110,26 @@ export async function cancelReply(ctx: Ctx, messageId: number, actor: Actor & { 
  * outbox: never twice). Idempotent: repeated or concurrent calls after the first do nothing.
  */
 export async function releaseReply(ctx: Ctx, messageId: number): Promise<{ released: boolean; ticket?: Ticket }> {
-  const rows = await ctx.tx.$queryRaw<{ ticket_id: number }[]>`
-    UPDATE messages SET delivery_status = 'sent', sent_at = ${ctx.now}
-    WHERE id = ${messageId} AND delivery_status = 'scheduled' AND send_at <= ${ctx.now}
-    RETURNING ticket_id`;
-  if (rows.length === 0) return { released: false };
+  // Lock order ticket → message, as everywhere else (merge moves messages under the ticket locks):
+  // lock the ticket the reply belongs to, then flip the message only if it still belongs there.
+  let t: Ticket | null = null;
+  for (let attempt = 0; attempt < 3 && !t; attempt++) {
+    const current = await ctx.tx.message.findUnique({ where: { id: messageId }, select: { ticketId: true, deliveryStatus: true } });
+    if (!current || current.deliveryStatus !== 'scheduled') return { released: false };
+    const locked = await lockTicket(ctx, current.ticketId);
+    const rows = await ctx.tx.$queryRaw<{ id: number }[]>`
+      UPDATE messages SET delivery_status = 'sent', sent_at = ${ctx.now}
+      WHERE id = ${messageId} AND ticket_id = ${locked.id} AND delivery_status = 'scheduled' AND send_at <= ${ctx.now}
+      RETURNING id`;
+    if (rows.length > 0) t = locked;
+    else {
+      const after = await ctx.tx.message.findUnique({ where: { id: messageId }, select: { ticketId: true } });
+      if (!after || after.ticketId === locked.id) return { released: false }; // cancelled, sent or not due
+      // moved to the main ticket by a merge in between: try again with that ticket
+    }
+  }
+  if (!t) return { released: false };
   const msg = await ctx.tx.message.findUniqueOrThrow({ where: { id: messageId } });
-  let t = await lockTicket(ctx, rows[0]!.ticket_id);
   const customer = await ctx.tx.customer.findUniqueOrThrow({ where: { id: t.customerId } });
 
   await queueEmail(ctx, { ticketId: t.id, kind: 'reply', to: customer.email, subject: `Re: ${t.subject}`, body: msg.body, messageId: msg.id });

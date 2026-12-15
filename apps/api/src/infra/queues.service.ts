@@ -1,6 +1,6 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { Queue } from 'bullmq';
-import { jobOptions, JobSpec, QueueName } from '@helpdesk/core';
+import { jobDelayMs, jobOptions, JobSpec, QueueName } from '@helpdesk/core';
 import { PrismaService } from './prisma.service';
 import { RedisService } from './redis.service';
 
@@ -30,7 +30,7 @@ export class QueuesService implements OnModuleDestroy {
     const now = await this.prisma.clock.now();
     await Promise.all(
       specs.map(async (s) => {
-        const delay = s.runAt ? Math.max(0, s.runAt.getTime() - now) : 0;
+        const delay = jobDelayMs(s, now);
         try {
           await withTimeout(this.queue(s.queue).add(s.name, s.data, { ...jobOptions(), jobId: s.jobId, delay }), 2_000);
         } catch (err) {

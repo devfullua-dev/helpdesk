@@ -107,7 +107,7 @@ export class LeadController {
   @Get('reports')
   @ApiOperation({
     operationId: 'report',
-    summary: 'Report for tickets created in [from, to] (UTC dates): first response and resolution (median, p90, minutes), SLA share, ratings',
+    summary: 'Report for tickets created in [from, to] (calendar dates in each team\'s time zone): first response and resolution (median, p90, minutes), SLA share, ratings',
   })
   @ZQuery(ReportQuerySchema)
   @ZOk(Report)
@@ -115,10 +115,17 @@ export class LeadController {
   async report(@CurrentUser() user: StaffUser, @Query(zp(ReportQuerySchema)) q: ReportQuery) {
     const started = Date.now();
     const teams = this.teamsFor(user, q.teamId);
-    const from = new Date(`${q.from}T00:00:00Z`);
-    const to = new Date(new Date(`${q.to}T00:00:00Z`).getTime() + 86_400_000);
-    // One pass over the (created_at, team_id) covering index; GROUPING SETS gives total, per team and per agent.
+    // The period is in calendar days of each team's own time zone (Kyiv and Warsaw days start an hour
+    // apart): one created_at range per team over the (created_at, team_id) covering index.
+    // GROUPING SETS gives total, per team and per agent in one pass.
     const rows = await this.prisma.client.$queryRaw<StatRow[]>`
+      WITH ranges AS (
+        SELECT id AS team_id,
+               ${q.from}::date::timestamp AT TIME ZONE timezone AS since,
+               (${q.to}::date + 1)::timestamp AT TIME ZONE timezone AS until
+        FROM teams
+        WHERE (${teams === undefined} OR id = ANY(${teams ?? []}::int[]))
+      )
       SELECT t.team_id, t.assignee_id, GROUPING(t.team_id) AS g_team, GROUPING(t.assignee_id) AS g_agent,
         count(*) AS tickets,
         percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM t.first_response_at - t.created_at) / 60) AS fr_med,
@@ -129,10 +136,10 @@ export class LeadController {
                  WHEN coalesce(t.fr_met, true) AND coalesce(t.res_met, true) THEN 1.0 ELSE 0.0 END) AS sla_met,
         avg(s.rating)::float8 AS rating_avg,
         count(s.rating) AS ratings
-      FROM tickets t
+      FROM ranges r
+      JOIN tickets t ON t.team_id = r.team_id AND t.created_at >= r.since AND t.created_at < r.until
       LEFT JOIN surveys s ON s.ticket_id = t.id AND s.rating IS NOT NULL
-      WHERE t.created_at >= ${from} AND t.created_at < ${to} AND t.merged_into_id IS NULL
-        AND (${teams === undefined} OR t.team_id = ANY(${teams ?? []}::int[]))
+      WHERE t.merged_into_id IS NULL
         AND (${q.agentId ?? null}::int IS NULL OR t.assignee_id = ${q.agentId ?? null}::int)
       GROUP BY GROUPING SETS ((), (t.team_id), (t.assignee_id))`;
     const [teamNames, agentNames] = await Promise.all([

@@ -2,7 +2,7 @@ import { ChildProcess, spawn } from 'node:child_process';
 import { join } from 'node:path';
 import { Queue } from 'bullmq';
 import IORedis from 'ioredis';
-import { createPrisma, Effects, freezeClock, jobOptions, jobsFromEffects, JobSpec, Prisma, PrismaClient, setClockOffset } from '@helpdesk/core';
+import { createPrisma, Effects, freezeClock, jobDelayMs, jobOptions, jobsFromEffects, JobSpec, Prisma, PrismaClient, setClockOffset } from '@helpdesk/core';
 import { SMTPServer } from 'smtp-server';
 import { AddressInfo } from 'node:net';
 import { Chaos } from '../../mailstub/src/chaos';
@@ -55,7 +55,7 @@ export async function enqueue(specs: JobSpec[]): Promise<void> {
   for (const s of specs) {
     let q = queues.get(s.queue);
     if (!q) queues.set(s.queue, (q = new Queue(s.queue, { connection: redis })));
-    await q.add(s.name, s.data, { ...jobOptions(), jobId: s.jobId, delay: s.runAt ? Math.max(0, s.runAt.getTime() - Date.now()) : 0 });
+    await q.add(s.name, s.data, { ...jobOptions(), jobId: s.jobId, delay: jobDelayMs(s, Date.now()) });
   }
 }
 export const enqueueEffects = (e: Effects) => enqueue(jobsFromEffects(e));

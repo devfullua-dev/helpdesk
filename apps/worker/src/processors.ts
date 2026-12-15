@@ -1,5 +1,5 @@
 import { Job, Worker } from 'bullmq';
-import { QueueName } from '@helpdesk/core';
+import { canonicalJobKey, QueueName, recordJobFailure } from '@helpdesk/core';
 import { Handlers } from './handlers';
 import { ALL_QUEUES, Runtime } from './runtime';
 
@@ -54,8 +54,13 @@ export class Processors {
     if (job.attemptsMade < attempts) return; // BullMQ retries it with backoff
     log(`${queue} ${job.id} failed for good after ${job.attemptsMade} attempts: ${err.message}`);
     try {
-      await this.rt.prisma.jobFailure.create({
-        data: { queue, jobName: job.name, jobKey: String(job.id), payload: job.data, error: (err.stack ?? err.message).slice(0, 4000), attempts: job.attemptsMade },
+      await recordJobFailure(this.rt.prisma, {
+        queue,
+        jobName: job.name,
+        jobKey: canonicalJobKey(String(job.id)),
+        payload: job.data,
+        error: err.stack ?? err.message,
+        attempts: job.attemptsMade,
       });
     } catch (e) {
       log(`cannot record failure: ${(e as Error).message}`);

@@ -45,10 +45,19 @@ function better(a: Candidate, b: Candidate): boolean {
 /** One batch of the team queue. Returns how many tickets were assigned and whether more may follow. */
 async function assignBatch(ctx: Ctx, teamId: number): Promise<{ assigned: number; more: boolean }> {
   await ctx.tx.$executeRaw`SELECT pg_advisory_xact_lock(${ASSIGN_LOCK_NS}::int, ${teamId}::int)`;
+  // Only tickets someone on shift with a free slot can take: otherwise a head of the queue in a
+  // language nobody speaks right now would hide assignable tickets behind it. Read without locks
+  // (the advisory lock serialises auto-assignment; the counters are re-checked on the locked rows).
+  const [{ langs } = { langs: [] }] = await ctx.tx.$queryRaw<{ langs: string[] }[]>`
+    SELECT coalesce(array_agg(DISTINCT l), '{}') AS langs
+    FROM users u JOIN team_members m ON m.user_id = u.id AND m.team_id = ${teamId}, unnest(u.languages) AS l
+    WHERE u.on_shift AND u.disabled_at IS NULL AND u.open_count < u.max_open_tickets`;
+  if (langs.length === 0) return { assigned: 0, more: false };
   const tickets = await ctx.tx.$queryRaw<{ id: number; language: string }[]>`
     SELECT id, language FROM tickets
     WHERE team_id = ${teamId} AND assignee_id IS NULL AND merged_into_id IS NULL
       AND status IN ('new', 'open', 'waiting_customer', 'on_hold')
+      AND language = ANY(${langs}::text[])
     ORDER BY priority, queued_at NULLS FIRST, id
     LIMIT ${BATCH}
     FOR UPDATE SKIP LOCKED`;

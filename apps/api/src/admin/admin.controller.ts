@@ -221,8 +221,13 @@ export class AdminController {
       const outboundId = Number((f.payload as { outboundId?: number }).outboundId);
       await this.db.$executeRaw`UPDATE outbound_emails SET status = 'pending', attempts = 0, next_attempt_at = app_now(), locked_until = NULL WHERE id = ${outboundId} AND status = 'failed'`;
     }
+    if (f.queue === 'inbound') {
+      // same for inbound mail: the sweeper picks it up again and a new failure is reported again
+      const inboundId = Number((f.payload as { inboundId?: number }).inboundId);
+      await this.db.$executeRaw`UPDATE inbound_emails SET attempts = 0 WHERE id = ${inboundId} AND processed_at IS NULL`;
+    }
     await this.queues.add([spec]);
-    await this.db.jobFailure.update({ where: { id }, data: { resolvedAt: new Date() } });
+    await this.db.$executeRaw`UPDATE job_failures SET resolved_at = app_now() WHERE id = ${id}`;
     return { ok: true as const };
   }
 

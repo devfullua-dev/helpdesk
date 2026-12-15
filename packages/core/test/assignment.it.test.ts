@@ -3,6 +3,8 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { inTx } from '../src/db';
 import { setShift, takeTicket, transferTicket } from '../src/assignment';
 import { applyStatus, lockTicket } from '../src/tickets/core';
+import { createTicket } from '../src/tickets/service';
+import { jobs } from '../src/jobs';
 import { replyAndRelease } from './flows';
 import {
   activeLoad, advanceClock, clients, drain, expectCountersConsistent, H, makeAgent, makeTeam, MIN, newTicket, rejects, resetDb, routeAllTo, run,
@@ -76,6 +78,30 @@ describe('invariant 1: agent limit', () => {
     await drain(apiA, team.id);
     expect((await apiA.ticket.findUniqueOrThrow({ where: { id: ticket.id } })).assigneeId).toBe(off.id);
     expect((await activeLoad(apiA)).get(pl.id)).toBe(0);
+  });
+
+  it('a queue head in a language nobody on shift speaks does not block tickets behind it', async () => {
+    const team = await makeTeam(apiA, 'LangHead');
+    await routeAllTo(apiA, team.id);
+    const uk = await makeAgent(apiA, 'uk@x', [team.id], { languages: ['uk'], max: 5 });
+    // more than one assignment batch (100) of Polish tickets first, then one Ukrainian
+    for (let i = 0; i < 120; i++) {
+      await run(apiA, (ctx) => createTicket(ctx, { customer: { email: `pl${i}@example.com` }, subject: 'Pytanie', body: 'Dzień dobry', channel: 'web', language: 'pl' }));
+    }
+    const { ticket } = await newTicket(apiA, 'late@example.com');
+    expect(await drain(apiA, team.id)).toBe(1);
+    expect((await apiA.ticket.findUniqueOrThrow({ where: { id: ticket.id } })).assigneeId).toBe(uk.id);
+    expect(await apiA.ticket.count({ where: { teamId: team.id, assigneeId: null, language: 'pl' } })).toBe(120);
+  });
+
+  it('an assignment run starts only after its quarter-second, so it sees every ticket that asked for it', () => {
+    const first = jobs.assign(7, 10_010);
+    const later = jobs.assign(7, 10_240);
+    expect(later.jobId).toBe(first.jobId); // coalesced
+    // both run at 10 250, after either commit
+    expect(10_010 + first.delayMs!).toBe(10_250);
+    expect(10_240 + later.delayMs!).toBe(10_250);
+    expect(jobs.assign(7, 10_250).jobId).not.toBe(first.jobId);
   });
 
   it('the database refuses to overfill an agent, whatever the code does', async () => {

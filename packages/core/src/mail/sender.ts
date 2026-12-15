@@ -1,4 +1,5 @@
 import { OutboundEmail, PrismaClient } from '@prisma/client';
+import { recordJobFailure } from '../jobs';
 import { rules } from '../rules';
 
 /**
@@ -43,21 +44,12 @@ export async function markOutboundSent(prisma: PrismaClient, id: number): Promis
 export async function markOutboundFailed(prisma: PrismaClient, mail: OutboundEmail, error: string, permanent: boolean): Promise<'retry' | 'failed'> {
   const exhausted = permanent || mail.attempts >= OUTBOUND_MAX_ATTEMPTS;
   if (exhausted) {
-    await prisma.$transaction([
-      prisma.$executeRaw`
+    await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`
         UPDATE outbound_emails SET status = 'failed', locked_until = NULL, last_error = ${error.slice(0, 2000)}
-        WHERE id = ${mail.id} AND status = 'sending'`,
-      prisma.jobFailure.create({
-        data: {
-          queue: 'outbound',
-          jobName: 'send',
-          jobKey: `outbound-${mail.id}`,
-          payload: { outboundId: mail.id },
-          error: error.slice(0, 2000),
-          attempts: mail.attempts,
-        },
-      }),
-    ]);
+        WHERE id = ${mail.id} AND status = 'sending'`;
+      await recordJobFailure(tx, { queue: 'outbound', jobName: 'send', jobKey: `outbound-${mail.id}`, payload: { outboundId: mail.id }, error, attempts: mail.attempts });
+    });
     return 'failed';
   }
   await prisma.$executeRaw`

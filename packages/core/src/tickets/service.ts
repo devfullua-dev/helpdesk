@@ -1,5 +1,5 @@
 import { Channel, Message, Priority, Ticket } from '@prisma/client';
-import { formatTicketRef, isActiveStatus } from '@helpdesk/shared';
+import { formatTicketRef, isActiveStatus, stripTicketRefs } from '@helpdesk/shared';
 import { createAccessToken, ticketLink } from '../access';
 import { Ctx } from '../db';
 import { AppError, notFound } from '../errors';
@@ -43,7 +43,7 @@ export async function createTicket(ctx: Ctx, input: CreateTicketInput): Promise<
   const customer = await upsertCustomer(ctx, input.customer, detected);
   const language = detected ?? 'uk';
   const r = await route(ctx.tx, { toAddress: input.toAddress ?? null, subject: input.subject, language });
-  const subject = input.subject.trim().slice(0, 500) || '(без теми)';
+  const subject = stripTicketRefs(input.subject).slice(0, 500) || '(без теми)';
 
   let ticket = await ctx.tx.ticket.create({
     data: {

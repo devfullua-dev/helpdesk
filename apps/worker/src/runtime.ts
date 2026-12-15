@@ -2,7 +2,7 @@ import { Emitter } from '@socket.io/redis-emitter';
 import { Queue } from 'bullmq';
 import IORedis, { Redis } from 'ioredis';
 import nodemailer, { Transporter } from 'nodemailer';
-import { AppClock, createPrisma, Effects, emissionsFromEffects, jobOptions, jobsFromEffects, JobSpec, PrismaClient, QueueName, QUEUES } from '@helpdesk/core';
+import { AppClock, createPrisma, Effects, emissionsFromEffects, jobDelayMs, jobOptions, jobsFromEffects, JobSpec, PrismaClient, QueueName, QUEUES } from '@helpdesk/core';
 
 export interface WorkerConfig {
   databaseUrl: string;
@@ -86,7 +86,7 @@ export class Runtime {
     const now = await this.clock.now();
     await Promise.all(
       specs.map(async (s) => {
-        const delay = s.runAt ? Math.max(0, s.runAt.getTime() - now) : 0;
+        const delay = jobDelayMs(s, now);
         try {
           await this.queue(s.queue).add(s.name, s.data, { ...jobOptions(), jobId: s.jobId, delay });
         } catch (err) {

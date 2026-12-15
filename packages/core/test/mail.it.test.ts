@@ -1,6 +1,8 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { formatTicketRef, parseTicketRef } from '@helpdesk/shared';
 import { inTx } from '../src/db';
-import { ingestInbound, InboundMail, processInbound, unprocessedInbound } from '../src/mail/inbound';
+import { canonicalJobKey, recordJobFailure } from '../src/jobs';
+import { INBOUND_MAX_ATTEMPTS, ingestInbound, InboundMail, markInboundFailed, processInbound, unprocessedInbound } from '../src/mail/inbound';
 import { mergeTickets } from '../src/merge';
 import { applyStatus, lockTicket } from '../src/tickets/core';
 import { replyAndRelease } from './flows';
@@ -113,6 +115,10 @@ describe('threading', () => {
     const followup = await db.ticket.findUniqueOrThrow({ where: { id: late.result.ticketId! } });
     expect(followup.id).not.toBe(oldId);
     expect(followup.parentTicketId).toBe(oldId);
+    // the follow-up carries only its own number: a later reply without headers cannot hit the old ticket
+    expect(followup.subject).not.toContain(formatTicketRef(oldId));
+    const ack = await db.outboundEmail.findFirstOrThrow({ where: { kind: 'ack', ticketId: followup.id } });
+    expect(parseTicketRef(ack.subject)).toBe(followup.id);
     expect((await db.ticket.findUniqueOrThrow({ where: { id: oldId } })).status).toBe('closed');
   });
 
@@ -173,5 +179,23 @@ describe('auto-replies and bounces', () => {
     const unrelated = await deliver(mail({ headers: headers as Record<string, string>, subject, from, messageId: '<other@x>' }));
     expect(unrelated.result.outcome).toBe(kind);
     expect(await db.ticket.count()).toBe(1);
+  });
+});
+
+describe('failed inbound mail for the administrator', () => {
+  it('is listed once although BullMQ and the row counter both report it; an admin retry starts the count again', async () => {
+    const { id } = await ingestInbound(db, mail({ messageId: '<poison@x>' }));
+    // BullMQ ran out of attempts first (its job id after an admin retry has a suffix)
+    expect(await recordJobFailure(db, { queue: 'inbound', jobName: 'process', jobKey: canonicalJobKey(`inbound-${id}-retry-17`), payload: { inboundId: id }, error: 'boom', attempts: 8 })).toBe(true);
+    for (let i = 0; i < INBOUND_MAX_ATTEMPTS; i++) await markInboundFailed(db, id, 'boom');
+    expect(await db.jobFailure.count({ where: { jobKey: `inbound-${id}` } })).toBe(1);
+    expect(await unprocessedInbound(db)).toEqual([]);
+
+    // what POST /admin/job-failures/:id/retry does: resolve, reset the counter → retried and reported again
+    await db.$executeRaw`UPDATE job_failures SET resolved_at = app_now()`;
+    await db.$executeRaw`UPDATE inbound_emails SET attempts = 0 WHERE id = ${id}`;
+    expect(await unprocessedInbound(db)).toEqual([id]);
+    for (let i = 0; i < INBOUND_MAX_ATTEMPTS; i++) await markInboundFailed(db, id, 'boom again');
+    expect(await db.jobFailure.count({ where: { jobKey: `inbound-${id}`, resolvedAt: null } })).toBe(1);
   });
 });

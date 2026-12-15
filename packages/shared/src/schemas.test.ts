@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AgentReplySchema, CreateTicketFormSchema, ReportQuerySchema, TeamCalendarSchema } from './schemas';
-import { formatTicketRef, parseTicketQuery, parseTicketRef, subjectWithRef } from './ticket-ref';
+import { formatTicketRef, parseTicketQuery, parseTicketRef, stripTicketRefs, subjectWithRef } from './ticket-ref';
 
 const day = [{ start: '09:00', end: '18:00' }];
 
@@ -42,6 +42,12 @@ describe('ticket reference', () => {
     expect(parseTicketRef(`Re: RE: ${subject}`)).toBe(123);
     expect(subjectWithRef(subject, 123)).toBe(subject);
     expect(parseTicketRef('Order lost')).toBeNull();
+  });
+
+  it('a new ticket drops the numbers of other tickets from its subject', () => {
+    expect(stripTicketRefs('Re: Order lost [#HD-000123]')).toBe('Re: Order lost');
+    expect(stripTicketRefs('[#hd-7] Re: x [#HD-000123] y')).toBe('Re: x y');
+    expect(stripTicketRefs('[#HD-000123]')).toBe('');
   });
 
   it('parses search input', () => {
