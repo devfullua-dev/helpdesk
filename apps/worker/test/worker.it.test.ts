@@ -68,7 +68,7 @@ async function slaFired(): Promise<Map<string, { n: number; late: boolean }>> {
 }
 
 describe('kill -9 under a stream of inbound mail, three workers, mail chaos', () => {
-  it('every mail becomes exactly one ticket, limits hold, acks leave once each; a freed slot is refilled at once', async () => {
+  it('every mail becomes exactly one ticket, limits hold, acks leave once (a mail killed mid-SMTP repeats with its Message-ID); a freed slot is refilled at once', async () => {
     await resetAll({ frozenAt: null }); // real time: SMTP retries back off by the clock
     const team = await makeTeam();
     const agents = await makeAgents(team.id, 10, 20);
@@ -78,6 +78,7 @@ describe('kill -9 under a stream of inbound mail, three workers, mail chaos', ()
     procs.push(spawnWorker('w1', stub.port), spawnWorker('w2', stub.port), spawnWorker('w3', stub.port));
 
     const N = 500;
+    let killedAt = 0;
     for (let i = 0; i < N; i++) {
       const mail = { messageId: `<m${i}@customer.test>`, from: `c${i}@customer.test`, to: 'support@support.local', subject: `Питання ${i}`, text: 'Добрий день, не працює оплата', headers: {} };
       // chaos: the same mail arrives twice at once (two api copies)
@@ -86,6 +87,7 @@ describe('kill -9 under a stream of inbound mail, three workers, mail chaos', ()
       await enqueue([jobs.processInbound(a.id)]);
       if (i === 150) {
         procs[0]!.kill('SIGKILL'); // mid-stream, jobs in flight
+        killedAt = Date.now();
         procs.push(spawnWorker('w4', stub.port));
       }
     }
@@ -102,13 +104,23 @@ describe('kill -9 under a stream of inbound mail, three workers, mail chaos', ()
     expect(load.map((l) => l.openCount)).toEqual(Array(10).fill(20));
     expect(await db.ticket.count({ where: { assigneeId: null } })).toBe(300);
 
-    // every acknowledgement delivered exactly once despite 451s and the killed worker
+    // every acknowledgement delivered despite 451s and the killed worker
     await until(async () => (await db.outboundEmail.count({ where: { status: { not: 'sent' } } })) === 0, 150_000, 500);
     const outbox = await db.outboundEmail.count();
     expect(outbox).toBe(N);
     const delivered = stub.store.listOutgoing();
     expect(delivered).toHaveLength(N);
-    expect(delivered.filter((m) => m.deliveries !== 1)).toEqual([]);
+    // Exactly once, except for the one case no sender can rule out: the SMTP server accepted a mail
+    // and the worker was killed before it stored `sent`. After the lease that mail goes out again with
+    // the SAME Message-ID (the recipient sees one message). Only mails in flight at the kill may repeat:
+    // at most one SMTP pool (4 connections) of the killed worker, accepted before the kill.
+    const repeated = delivered.filter((m) => m.deliveries !== 1);
+    expect(repeated.length).toBeLessThanOrEqual(4);
+    for (const m of repeated) {
+      expect(m.deliveries).toBe(2);
+      expect(new Date(m.receivedAt).getTime()).toBeLessThanOrEqual(killedAt + 1_000);
+    }
+    expect(new Set(delivered.map((m) => m.messageId)).size).toBe(N);
     expect(await db.outboundEmail.count({ where: { attempts: { gt: 1 } } })).toBeGreaterThan(0); // retries happened
 
     // closing a ticket frees a slot: the next queued ticket is assigned right away
